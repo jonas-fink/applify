@@ -2,5 +2,38 @@ export type User = {
     id: string;
     name: string;
     email: string;
-    password: string;
+};
+
+export type Status = 'open' | 'in progress' | 'done';
+
+export type SubTask = {
+    id: string;
+    task_id: string;
+    title: string;
+    description: string | null;
+    status: Status;
+};
+
+export type Task = {
+    id: string;
+    project_id: string;
+    title: string;
+    description: string | null;
+    status: Status;
+    due: string | null;
+    created_at: string;
+    updated_at: string;
+    subtasks: SubTask[];
+};
+
+export type Project = {
+    id: string;
+    user_id: string;
+    title: string;
+    description: string | null;
+    status: Status;
+    due: string | null;
+    created_at: string;
+    updated_at: string;
+    tasks: Task[];
 };

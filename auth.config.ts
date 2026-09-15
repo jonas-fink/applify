@@ -16,6 +16,10 @@ export const authConfig = {
             }
             return true;
         },
+        session({ session, token }) {
+            session.user.id = token.sub!;
+            return session;
+        },
     },
     providers: [],
 } satisfies NextAuthConfig;
