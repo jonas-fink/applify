@@ -3,7 +3,6 @@
 import { signIn, getUser, createUser } from '@/auth';
 import { AuthError } from 'next-auth';
 import { z } from 'zod';
-import { redirect } from 'next/navigation';
 
 const RegisterSchema = z.object({
     name: z.string().trim().min(1, 'Name is required.'),
@@ -35,9 +34,9 @@ export const authenticate = async (
 };
 
 export const registerAction = async (
-    prevState: ActionState | null,
+    prevState: ActionState | null | undefined,
     formData: FormData,
-) => {
+): Promise<ActionState | undefined> => {
     const parsed = RegisterSchema.safeParse({
         name: formData.get('name'),
         email: formData.get('email'),
@@ -58,5 +57,5 @@ export const registerAction = async (
         return { error: 'Database error: Failed to create account.' };
     }
 
-    redirect('/login');
+    await signIn('credentials', { email, password, redirectTo: '/dashboard' });
 };

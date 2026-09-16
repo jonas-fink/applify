@@ -1,7 +1,18 @@
-import React from 'react';
+import Login from '@/app/ui/login-form';
+import { Metadata } from 'next';
+import { Suspense } from 'react';
 
+export const metadata: Metadata = {
+    title: 'Login',
+};
 const page = () => {
-    return <div>Hello world</div>;
+    return (
+        <div>
+            <Suspense>
+                <Login />
+            </Suspense>
+        </div>
+    );
 };
 
 export default page;
