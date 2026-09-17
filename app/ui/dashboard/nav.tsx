@@ -10,7 +10,7 @@ import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
 
 const links = [
-    { name: 'Projects', href: '/dashboard/projects', icon: LayoutDashboard },
+    { name: 'Projects', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Tasks', href: '/dashboard/tasks', icon: ListChecks },
     { name: 'Archive', href: '/dashboard/archive', icon: ArchiveIcon },
     { name: 'Profile', href: '/dashboard/profile', icon: UserIcon },
