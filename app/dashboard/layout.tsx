@@ -12,7 +12,7 @@ export default async function Layout({
 
     return (
         <div className="flex min-h-screen w-full">
-            <div className="bg-card text-card-foreground w-1/5">
+            <div className="border-r border-sidebar-border text-card-foreground w-1/5">
                 <Nav projects={projects} />
             </div>
             <div className="grow p-6 md:p-12">{children}</div>

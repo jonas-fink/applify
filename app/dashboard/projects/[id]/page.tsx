@@ -1,6 +1,11 @@
 import { fetchProject } from '@/app/lib/data';
+import { Status } from '@/app/lib/definitions';
+import ProjectHeader from '@/app/ui/project/projectHeader';
+import { StatusColumn } from '@/app/ui/project/statusColumn';
 import { auth } from '@/auth';
 import { notFound } from 'next/navigation';
+
+const STATUSES: Status[] = ['open', 'in progress', 'done'];
 
 export default async function Page(props: { params: Promise<{ id: string }> }) {
     const params = await props.params;
@@ -14,19 +19,15 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
 
     return (
         <>
-            <div className="flex flex-col gap-4 p-4 border-b border-sidebar-border">
-                <h1 className="text-3xl font-mono font-bold">
-                    {project.title}
-                </h1>
-                <details open>
-                    <summary>Description</summary>
-                    {project.description}
-                </details>
-
-                <div className="flex justify-between">
-                    <p className="text-destructive font-bold">{project.due}</p>
-                    <p className="text-muted-foreground">{project.status}</p>
-                </div>
+            <ProjectHeader project={project} />
+            <div className="flex gap-4 p-4 overflow-x-auto">
+                {STATUSES.map((status) => (
+                    <StatusColumn
+                        key={status}
+                        status={status}
+                        tasks={project.tasks.filter((t) => t.status === status)}
+                    />
+                ))}
             </div>
         </>
     );

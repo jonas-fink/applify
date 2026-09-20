@@ -54,7 +54,7 @@ const Nav = ({ projects }: { projects: Project[] }) => {
                           <Link
                               href={`/dashboard/projects/${p.id}`}
                               key={p.id}
-                              className="flex flex-row bg-card text-card-foreground gap-8 items-center"
+                              className="flex flex-row text-card-foreground gap-8 items-center"
                           >
                               <h1 className="font-medium ">{p.title}</h1>
                               <div className="flex justify-between">
