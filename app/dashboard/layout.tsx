@@ -1,10 +1,19 @@
 import Nav from '../ui/dashboard/nav';
+import { auth } from '@/auth';
+import { fetchProjects } from '@/app/lib/data';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    const session = await auth();
+    const projects = await fetchProjects(session!.user!.id!);
+
     return (
-        <div className="flex min-h-screen w-full flex-col">
-            <div className="sticky top-0 z-50 flex w-full bg-card-foreground">
-                <Nav />
+        <div className="flex min-h-screen w-full">
+            <div className="bg-card text-card-foreground w-1/5">
+                <Nav projects={projects} />
             </div>
             <div className="grow p-6 md:p-12">{children}</div>
         </div>

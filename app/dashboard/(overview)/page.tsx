@@ -15,12 +15,14 @@ const page = async () => {
                 ? projects.map((p) => (
                       <div
                           key={p.id}
-                          className="flex flex-col gap-2 bg-accent-foreground text-accent p-4 w-64 rounded-md shadow-2xs"
+                          className="flex flex-col gap-2 bg-card text-card-foreground p-4 w-64 rounded-md shadow-2xs"
                       >
                           <h1 className="text-2xl font-bold font-mono">
                               {p.title}
                           </h1>
-                          <p className="text-accent text-sm">{p.description}</p>
+                          <p className="text-card-foreground text-sm">
+                              {p.description}
+                          </p>
                           <div className="flex justify-between">
                               {' '}
                               <p className="text-destructive text-sm font-semibold">
