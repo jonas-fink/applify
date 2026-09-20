@@ -25,6 +25,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                     <StatusColumn
                         key={status}
                         status={status}
+                        projectId={id}
                         tasks={project.tasks.filter((t) => t.status === status)}
                     />
                 ))}

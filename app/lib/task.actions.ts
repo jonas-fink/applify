@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { sql } from './data';
 import { CreateTask, UpdateTask, type ProjectState } from './schemas';
+import type { Status } from './definitions';
 
 export const createTask = async (
     projectId: string,
@@ -131,4 +132,30 @@ export const deleteTask = async (projectId: string, taskId: string) => {
 
     revalidatePath(`/dashboard/projects/${projectId}`);
     redirect(`/dashboard/projects/${projectId}`);
+};
+
+export const moveTask = async (
+    projectId: string,
+    taskId: string,
+    status: Status,
+) => {
+    const session = await auth();
+    const userId = session?.user?.id;
+    if (!userId) return;
+
+    if (!['open', 'in progress', 'done'].includes(status)) return;
+
+    try {
+        await sql`
+            UPDATE tasks t
+            SET status = ${status}, updated_at = now()
+            FROM projects p
+            WHERE t.id = ${taskId} AND t.project_id = p.id
+              AND p.id = ${projectId} AND p.user_id = ${userId}`;
+    } catch (error) {
+        console.error(error);
+        return;
+    }
+
+    revalidatePath(`/dashboard/projects/${projectId}`);
 };
