@@ -4,6 +4,15 @@ export type User = {
     email: string;
 };
 
+export type MemberRole = 'owner' | 'member';
+
+export type Member = {
+    id: string;
+    name: string;
+    email: string;
+    role: MemberRole;
+};
+
 export type Status = 'open' | 'in progress' | 'done';
 
 export type SubTask = {
@@ -35,5 +44,7 @@ export type Project = {
     due: string | null;
     created_at: string;
     updated_at: string;
+    role: MemberRole;
+    members: Member[];
     tasks: Task[];
 };

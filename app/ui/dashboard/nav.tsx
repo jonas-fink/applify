@@ -1,72 +1,74 @@
 'use client';
+
 import Link from 'next/link';
-import {
-    LayoutDashboard,
-    ListChecks,
-    ArchiveIcon,
-    UserIcon,
-} from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
+import { LogOut } from 'lucide-react';
 import type { Project } from '@/app/lib/definitions';
+import { signOutAction } from '@/app/lib/actions';
 
-const links = [
-    { name: 'Projects', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Tasks', href: '/dashboard/tasks', icon: ListChecks },
-    { name: 'Archive', href: '/dashboard/archive', icon: ArchiveIcon },
-    { name: 'Profile', href: '/dashboard/profile', icon: UserIcon },
-];
+const dueLabel = (due: string | null) =>
+    due ? String(due).slice(0, 10) : null;
 
 const Nav = ({ projects }: { projects: Project[] }) => {
     const pathname = usePathname();
 
     return (
-        <div className="max-w-max p-4">
-            <div>
-                <h1 className="text-2xl font-mono font-bold mb-8">Amplify</h1>
+        <div className="flex h-full flex-col p-4">
+            <Link href="/dashboard" className="font-mono text-2xl font-bold">
+                Applify
+            </Link>
+            <Link
+                href="/dashboard"
+                className={clsx(
+                    'mt-8 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent',
+                    pathname === '/dashboard' && 'bg-sidebar-accent text-primary',
+                )}
+            >
+                All projects
+            </Link>
+            <h2 className="mt-8 mb-2 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                Projects
+            </h2>
+            <div className="flex-1 space-y-1 overflow-y-auto">
+                {projects.length > 0 ? (
+                    projects.map((project) => {
+                        const href = `/dashboard/projects/${project.id}`;
+                        const due = dueLabel(project.due);
+                        return (
+                            <Link
+                                key={project.id}
+                                href={href}
+                                className={clsx(
+                                    'flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm hover:bg-sidebar-accent',
+                                    pathname === href &&
+                                        'bg-sidebar-accent text-primary',
+                                )}
+                            >
+                                <span className="truncate">{project.title}</span>
+                                {due && (
+                                    <span className="shrink-0 text-xs text-destructive">
+                                        {due.slice(5)}
+                                    </span>
+                                )}
+                            </Link>
+                        );
+                    })
+                ) : (
+                    <p className="px-3 text-sm text-muted-foreground">
+                        No projects yet
+                    </p>
+                )}
             </div>
-            <div className="flex flex-col">
-                {links.map((link) => {
-                    const LinkIcon = link.icon;
-                    return (
-                        <Link
-                            key={link.name}
-                            href={link.href}
-                            className={clsx(
-                                'text-card-foreground flex h-12 grow gap-2 rounded-md p-3 text-sm font-medium hover:text-primary',
-                                {
-                                    'text-primary': pathname === link.href,
-                                },
-                            )}
-                        >
-                            <LinkIcon className="w-6" />
-                            <p className="hidden md:block">{link.name}</p>
-                        </Link>
-                    );
-                })}
-            </div>
-            <div>
-                <h2 className="pt-8 mb-4 font-bold font-mono">
-                    Recent Projects
-                </h2>
-                {projects.length > 0
-                    ? projects.map((p) => (
-                          <Link
-                              href={`/dashboard/projects/${p.id}`}
-                              key={p.id}
-                              className="flex flex-row text-card-foreground gap-8 items-center"
-                          >
-                              <h1 className="font-medium ">{p.title}</h1>
-                              <div className="flex justify-between">
-                                  {' '}
-                                  <p className="text-destructive text-xs font-semibold">
-                                      {p.due}
-                                  </p>
-                              </div>
-                          </Link>
-                      ))
-                    : 'There are no Projects yet'}
-            </div>
+            <form action={signOutAction} className="mt-4">
+                <button
+                    type="submit"
+                    className="flex h-10 w-full items-center gap-2 rounded-md px-3 text-sm font-medium hover:bg-sidebar-accent"
+                >
+                    <LogOut className="size-4" />
+                    Sign out
+                </button>
+            </form>
         </div>
     );
 };

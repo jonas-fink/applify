@@ -7,10 +7,12 @@ export const metadata: Metadata = {
 };
 const page = () => {
     return (
-        <div>
-            <Suspense>
-                <Login />
-            </Suspense>
+        <div className="flex min-h-screen w-full items-center justify-center p-6">
+            <div className="w-full max-w-md">
+                <Suspense>
+                    <Login />
+                </Suspense>
+            </div>
         </div>
     );
 };

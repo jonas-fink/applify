@@ -1,6 +1,6 @@
 'use server';
 
-import { signIn, getUser, createUser } from '@/auth';
+import { signIn, signOut, getUser, createUser } from '@/auth';
 import { AuthError } from 'next-auth';
 import { RegisterSchema, type ActionState } from './schemas';
 
@@ -21,6 +21,23 @@ export const authenticate = async (
         }
         throw error;
     }
+};
+
+const safeRedirect = (value: FormDataEntryValue | null) => {
+    if (
+        typeof value === 'string' &&
+        value.startsWith('/') &&
+        !value.startsWith('//') &&
+        !value.includes('\\') &&
+        !value.includes('://')
+    ) {
+        return value;
+    }
+    return '/dashboard';
+};
+
+export const signOutAction = async () => {
+    await signOut({ redirectTo: '/' });
 };
 
 export const registerAction = async (
@@ -47,5 +64,9 @@ export const registerAction = async (
         return { error: 'Database error: Failed to create account.' };
     }
 
-    await signIn('credentials', { email, password, redirectTo: '/dashboard' });
+    await signIn('credentials', {
+        email,
+        password,
+        redirectTo: safeRedirect(formData.get('redirectTo')),
+    });
 };

@@ -32,18 +32,30 @@ export const createProject = async (
     }
 
     const { title, description, status, due } = validatedFields.data;
+    let id: string;
 
     try {
-        await sql`
-            INSERT INTO projects (user_id, title, description, status, due)
-            VALUES (${userId}, ${title}, ${description ?? null}, ${status}, ${due ?? null})`;
+        const [row] = await sql<{ id: string }[]>`
+            WITH inserted AS (
+                INSERT INTO projects (user_id, title, description, status, due)
+                VALUES (${userId}, ${title}, ${description ?? null}, ${status}, ${due ?? null})
+                RETURNING id
+            )
+            INSERT INTO project_members (project_id, user_id, role)
+            SELECT id, ${userId}, 'owner' FROM inserted
+            RETURNING project_id AS id
+        `;
+        if (!row) {
+            return { message: 'Database error: Failed to create project.' };
+        }
+        id = row.id;
     } catch (error) {
         console.error('createProject failed:', error);
         return { message: 'Database error: Failed to create project.' };
     }
 
-    revalidatePath('/dashboard/projects');
-    redirect('/dashboard/projects');
+    revalidatePath('/dashboard', 'layout');
+    redirect(`/dashboard/projects/${id}`);
 };
 
 export const updateProject = async (
@@ -74,10 +86,14 @@ export const updateProject = async (
 
     try {
         const result = await sql`
-    UPDATE projects
-    SET title = ${title}, description = ${description ?? null}, status = ${status}, due = ${due ?? null}, updated_at = now()
-    WHERE id = ${id} AND user_id = ${userId}
-    `;
+            UPDATE projects AS p
+            SET title = ${title}, description = ${description ?? null}, status = ${status}, due = ${due ?? null}, updated_at = now()
+            FROM project_members m
+            WHERE p.id = ${id}
+              AND m.project_id = p.id
+              AND m.user_id = ${userId}
+              AND m.role = 'owner'
+        `;
         if (result.count === 0) {
             return {
                 message: 'Project not found or you do not have access to it',
@@ -88,11 +104,15 @@ export const updateProject = async (
         return { message: 'Database Error: Failed to update project' };
     }
 
-    revalidatePath('/dashboard/projects');
-    redirect('/dashboard/projects');
+    revalidatePath('/dashboard', 'layout');
+    redirect(`/dashboard/projects/${id}`);
 };
 
-export const deleteProject = async (id: string) => {
+export const deleteProject = async (
+    id: string,
+    _prevState: ProjectState,
+    _formData: FormData,
+): Promise<ProjectState> => {
     const session = await auth();
     const userId = session?.user?.id;
 
@@ -102,9 +122,13 @@ export const deleteProject = async (id: string) => {
 
     try {
         const result = await sql`
-    DELETE FROM projects
-    WHERE id = ${id} AND user_id = ${userId}
-    `;
+            DELETE FROM projects AS p
+            USING project_members m
+            WHERE p.id = ${id}
+              AND m.project_id = p.id
+              AND m.user_id = ${userId}
+              AND m.role = 'owner'
+        `;
         if (result.count === 0) {
             return {
                 message: 'Project not found or you do not have access to it',
@@ -115,6 +139,6 @@ export const deleteProject = async (id: string) => {
         return { message: 'Database Error: Failed to delete project' };
     }
 
-    revalidatePath('/dashboard/projects');
-    redirect('/dashboard/projects');
+    revalidatePath('/dashboard', 'layout');
+    redirect('/dashboard');
 };

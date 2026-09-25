@@ -2,11 +2,12 @@
 
 import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { sql } from './data';
 import { CreateTask, UpdateTask, type ProjectState } from './schemas';
 import type { Status } from './definitions';
+
+const STATUSES: Status[] = ['open', 'in progress', 'done'];
 
 export const createTask = async (
     projectId: string,
@@ -38,10 +39,11 @@ export const createTask = async (
     try {
         const result = await sql`
             INSERT INTO tasks (project_id, title, description, status, due)
-            SELECT id, ${title}, ${description ?? null}, ${status}, ${due ?? null}
-            FROM projects
-            WHERE id = ${projectId} AND user_id = ${userId}
-            `;
+            SELECT p.id, ${title}, ${description ?? null}, ${status}, ${due ?? null}
+            FROM projects p
+            JOIN project_members m ON m.project_id = p.id
+            WHERE p.id = ${projectId} AND m.user_id = ${userId}
+        `;
         if (result.count === 0) {
             return {
                 message: 'Project not found or you do not have access to it',
@@ -52,8 +54,8 @@ export const createTask = async (
         return { message: 'Database error: Failed to create task.' };
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
-    redirect(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
+    return {};
 };
 
 export const updateTask = async (
@@ -87,9 +89,12 @@ export const updateTask = async (
         const result = await sql`
             UPDATE tasks t
             SET title = ${title}, description = ${description ?? null}, status = ${status}, due = ${due ?? null}, updated_at = now()
-            FROM projects p
-            WHERE t.id = ${taskId} AND t.project_id = p.id
-              AND p.id = ${projectId} AND p.user_id = ${userId}`;
+            FROM project_members m
+            WHERE t.id = ${taskId}
+              AND t.project_id = ${projectId}
+              AND m.project_id = t.project_id
+              AND m.user_id = ${userId}
+        `;
 
         if (result.count === 0) {
             return {
@@ -101,11 +106,16 @@ export const updateTask = async (
         return { message: 'Database Error: Failed to update task.' };
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
-    redirect(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
+    return {};
 };
 
-export const deleteTask = async (projectId: string, taskId: string) => {
+export const deleteTask = async (
+    projectId: string,
+    taskId: string,
+    _prevState: ProjectState,
+    _formData: FormData,
+): Promise<ProjectState> => {
     const session = await auth();
     const userId = session?.user?.id;
 
@@ -116,10 +126,12 @@ export const deleteTask = async (projectId: string, taskId: string) => {
     try {
         const result = await sql`
             DELETE FROM tasks t
-            USING projects p
-            WHERE t.id = ${taskId} AND t.project_id = p.id
-              AND p.id = ${projectId} AND p.user_id = ${userId}
-            `;
+            USING project_members m
+            WHERE t.id = ${taskId}
+              AND t.project_id = ${projectId}
+              AND m.project_id = t.project_id
+              AND m.user_id = ${userId}
+        `;
         if (result.count === 0) {
             return {
                 message: 'Task not found or you do not have access to it',
@@ -130,8 +142,8 @@ export const deleteTask = async (projectId: string, taskId: string) => {
         return { message: 'Database Error: Failed to delete task' };
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
-    redirect(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
+    return {};
 };
 
 export const moveTask = async (
@@ -143,19 +155,22 @@ export const moveTask = async (
     const userId = session?.user?.id;
     if (!userId) return;
 
-    if (!['open', 'in progress', 'done'].includes(status)) return;
+    if (!STATUSES.includes(status)) return;
 
     try {
         await sql`
             UPDATE tasks t
             SET status = ${status}, updated_at = now()
-            FROM projects p
-            WHERE t.id = ${taskId} AND t.project_id = p.id
-              AND p.id = ${projectId} AND p.user_id = ${userId}`;
+            FROM project_members m
+            WHERE t.id = ${taskId}
+              AND t.project_id = ${projectId}
+              AND m.project_id = t.project_id
+              AND m.user_id = ${userId}
+        `;
     } catch (error) {
         console.error(error);
         return;
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
 };

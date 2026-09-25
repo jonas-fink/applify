@@ -25,6 +25,11 @@ export default function Login() {
                 <h1 className="text-2xl font-mono">
                     Please log in to continue
                 </h1>
+                {callbackUrl.startsWith('/invite/') && (
+                    <p className="mt-2 text-sm">
+                        Sign in to join the project you were invited to.
+                    </p>
+                )}
                 <div className="w-full">
                     <div>
                         <label
@@ -74,7 +79,7 @@ export default function Login() {
                     <p className="mt-4">
                         No account yet?{' '}
                         <Link
-                            href="/sign-up"
+                            href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                             className="text-chart-4 hover:text-chart-3"
                         >
                             Sign up

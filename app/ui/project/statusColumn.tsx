@@ -1,65 +1,145 @@
 'use client';
 
-import { Status, Task } from '@/app/lib/definitions';
+import { Check } from 'lucide-react';
+import { startTransition, useState, type ReactNode } from 'react';
+import type { Status, Task } from '@/app/lib/definitions';
 import { moveTask } from '@/app/lib/task.actions';
-import { startTransition, useState } from 'react';
+
+const dots: Record<Status, string> = {
+    open: 'bg-muted-foreground',
+    'in progress': 'bg-chart-3',
+    done: 'bg-primary',
+};
+
+const dueLabel = (due: string | null) =>
+    due ? String(due).slice(0, 10) : null;
 
 export function StatusColumn({
     tasks,
     status,
     projectId,
+    onOpen,
+    composer,
 }: {
     tasks: Task[];
     status: Status;
     projectId: string;
+    onOpen: (taskId: string) => void;
+    composer?: ReactNode;
 }) {
     const [over, setOver] = useState(false);
 
     return (
-        <div
-            onDragOver={(e) => {
-                e.preventDefault();
+        <section
+            onDragOver={(event) => {
+                event.preventDefault();
                 setOver(true);
             }}
             onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-                e.preventDefault();
+            onDrop={(event) => {
+                event.preventDefault();
                 setOver(false);
-                const taskId = e.dataTransfer.getData('text/plain');
-                if (taskId)
+                const taskId = event.dataTransfer.getData('text/plain');
+                if (taskId) {
                     startTransition(() => moveTask(projectId, taskId, status));
+                }
             }}
-            className={`flex-1 min-w-64 flex flex-col gap-2 rounded-md ${
-                over ? 'bg-muted' : ''
+            className={`flex min-w-72 flex-1 flex-col gap-3 rounded-xl border p-3 ${
+                over
+                    ? 'border-primary bg-muted/70'
+                    : 'border-transparent bg-muted/40'
             }`}
         >
-            <h2 className="flex justify-between font-mono font-bold capitalize border-b border-sidebar-border pb-2">
-                {status}
+            <h2 className="flex items-center justify-between gap-2 px-1 font-mono text-sm font-bold capitalize">
+                <span className="flex items-center gap-2">
+                    <span className={`size-2 rounded-full ${dots[status]}`} />
+                    {status}
+                </span>
                 <span className="text-muted-foreground">{tasks.length}</span>
             </h2>
-            {tasks.map((task) => (
-                <div
-                    key={task.id}
-                    draggable
-                    onDragStart={(e) =>
-                        e.dataTransfer.setData('text/plain', task.id)
-                    }
-                    className="rounded-md border border-sidebar-border p-3 cursor-grab active:cursor-grabbing"
-                >
-                    <p className="font-medium">{task.title}</p>
-                    {task.description && (
-                        <p className="text-sm text-muted-foreground">
-                            {task.description}
-                        </p>
-                    )}
-                    {task.due && (
-                        <p className="text-sm text-destructive">{task.due}</p>
-                    )}
-                </div>
-            ))}
+            {composer}
+            {tasks.map((task) => {
+                const done = task.status === 'done';
+                const due = dueLabel(task.due);
+                const checklistDone = task.subtasks.filter(
+                    (subtask) => subtask.status === 'done',
+                ).length;
+                return (
+                    <article
+                        key={task.id}
+                        draggable
+                        onDragStart={(event) => {
+                            event.dataTransfer.setData('text/plain', task.id);
+                            event.dataTransfer.effectAllowed = 'move';
+                        }}
+                        onClick={() => onOpen(task.id)}
+                        className="cursor-grab rounded-lg border border-sidebar-border bg-card p-3 select-none active:cursor-grabbing"
+                    >
+                        <div className="flex items-start gap-2">
+                            <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={done}
+                                aria-label={
+                                    done
+                                        ? `Mark “${task.title}” as not done`
+                                        : `Mark “${task.title}” as done`
+                                }
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    startTransition(() =>
+                                        moveTask(
+                                            projectId,
+                                            task.id,
+                                            done ? 'open' : 'done',
+                                        ),
+                                    );
+                                }}
+                                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${
+                                    done
+                                        ? 'border-primary bg-primary text-primary-foreground'
+                                        : 'border-muted-foreground'
+                                }`}
+                            >
+                                {done && <Check className="size-3" />}
+                            </button>
+                            <div className="min-w-0">
+                                <p
+                                    className={`font-medium ${
+                                        done
+                                            ? 'text-muted-foreground line-through'
+                                            : ''
+                                    }`}
+                                >
+                                    {task.title}
+                                </p>
+                                {task.description && (
+                                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                                        {task.description}
+                                    </p>
+                                )}
+                                <div className="mt-2 flex items-center gap-3 text-xs">
+                                    {due && (
+                                        <span className="text-destructive">
+                                            {due}
+                                        </span>
+                                    )}
+                                    {task.subtasks.length > 0 && (
+                                        <span className="text-muted-foreground">
+                                            {checklistDone}/{task.subtasks.length}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                );
+            })}
             {tasks.length === 0 && (
-                <p className="text-sm text-muted-foreground">No tasks</p>
+                <p className="rounded-lg border border-dashed border-sidebar-border px-3 py-6 text-center text-sm text-muted-foreground">
+                    No tasks
+                </p>
             )}
-        </div>
+        </section>
     );
 }

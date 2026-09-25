@@ -1,0 +1,49 @@
+'use client';
+
+import { useState } from 'react';
+import type { Status, Task } from '@/app/lib/definitions';
+import { AddTask } from './addTask';
+import { StatusColumn } from './statusColumn';
+import { TaskPanel } from './taskPanel';
+
+const STATUSES: Status[] = ['open', 'in progress', 'done'];
+
+export function Board({
+    projectId,
+    tasks,
+}: {
+    projectId: string;
+    tasks: Task[];
+}) {
+    const [selectedId, setSelectedId] = useState<string | null>(null);
+    const selected = tasks.find((task) => task.id === selectedId) ?? null;
+
+    return (
+        <>
+            <div className="flex items-start gap-4 overflow-x-auto p-4 md:p-6">
+                {STATUSES.map((status) => (
+                    <StatusColumn
+                        key={status}
+                        status={status}
+                        projectId={projectId}
+                        tasks={tasks.filter((task) => task.status === status)}
+                        onOpen={setSelectedId}
+                        composer={
+                            status === 'open' ? (
+                                <AddTask projectId={projectId} />
+                            ) : undefined
+                        }
+                    />
+                ))}
+            </div>
+            {selected && (
+                <TaskPanel
+                    key={selected.id}
+                    projectId={projectId}
+                    task={selected}
+                    onClose={() => setSelectedId(null)}
+                />
+            )}
+        </>
+    );
+}

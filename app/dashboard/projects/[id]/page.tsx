@@ -1,35 +1,30 @@
-import { fetchProject } from '@/app/lib/data';
-import { Status } from '@/app/lib/definitions';
+import { fetchActiveInvite, fetchProject } from '@/app/lib/data';
+import { Board } from '@/app/ui/project/board';
 import ProjectHeader from '@/app/ui/project/projectHeader';
-import { StatusColumn } from '@/app/ui/project/statusColumn';
 import { auth } from '@/auth';
 import { notFound } from 'next/navigation';
 
-const STATUSES: Status[] = ['open', 'in progress', 'done'];
-
 export default async function Page(props: { params: Promise<{ id: string }> }) {
     const params = await props.params;
-    const id = params.id;
     const session = await auth();
-    const project = await fetchProject(id, session!.user!.id!);
+    const userId = session?.user?.id;
+    if (!userId) notFound();
 
-    if (!project) {
-        notFound();
-    }
+    const project = await fetchProject(params.id, userId);
+    if (!project) notFound();
+
+    const invite =
+        project.role === 'owner'
+            ? await fetchActiveInvite(project.id, userId)
+            : null;
 
     return (
-        <>
-            <ProjectHeader project={project} />
-            <div className="flex gap-4 p-4 overflow-x-auto">
-                {STATUSES.map((status) => (
-                    <StatusColumn
-                        key={status}
-                        status={status}
-                        projectId={id}
-                        tasks={project.tasks.filter((t) => t.status === status)}
-                    />
-                ))}
-            </div>
-        </>
+        <div className="flex min-h-full flex-col">
+            <ProjectHeader
+                project={project}
+                inviteExpiresAt={invite?.expiresAt ?? null}
+            />
+            <Board projectId={project.id} tasks={project.tasks} />
+        </div>
     );
 }

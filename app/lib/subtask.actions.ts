@@ -2,10 +2,12 @@
 
 import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { sql } from './data';
 import { CreateSubTask, UpdateSubTask, type ProjectState } from './schemas';
+import type { Status } from './definitions';
+
+const STATUSES: Status[] = ['open', 'in progress', 'done'];
 
 export const createSubTask = async (
     projectId: string,
@@ -39,9 +41,11 @@ export const createSubTask = async (
             INSERT INTO subtasks (task_id, title, description, status)
             SELECT t.id, ${title}, ${description ?? null}, ${status}
             FROM tasks t
-            JOIN projects p ON p.id = t.project_id
-            WHERE t.id = ${taskId} AND p.id = ${projectId} AND p.user_id = ${userId}
-            `;
+            JOIN project_members m ON m.project_id = t.project_id
+            WHERE t.id = ${taskId}
+              AND t.project_id = ${projectId}
+              AND m.user_id = ${userId}
+        `;
         if (result.count === 0) {
             return {
                 message: 'Task not found or you do not have access to it',
@@ -52,8 +56,8 @@ export const createSubTask = async (
         return { message: 'Database error: Failed to create subtask.' };
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
-    redirect(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
+    return {};
 };
 
 export const updateSubTask = async (
@@ -88,10 +92,12 @@ export const updateSubTask = async (
             UPDATE subtasks s
             SET title = ${title}, description = ${description ?? null}, status = ${status}
             FROM tasks t
-            JOIN projects p ON p.id = t.project_id
-            WHERE s.id = ${subTaskId} AND s.task_id = t.id
-              AND p.id = ${projectId} AND p.user_id = ${userId}
-            `;
+            JOIN project_members m ON m.project_id = t.project_id
+            WHERE s.id = ${subTaskId}
+              AND s.task_id = t.id
+              AND t.project_id = ${projectId}
+              AND m.user_id = ${userId}
+        `;
         if (result.count === 0) {
             return {
                 message: 'Subtask not found or you do not have access to it',
@@ -102,8 +108,8 @@ export const updateSubTask = async (
         return { message: 'Database Error: Failed to update subtask.' };
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
-    redirect(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
+    return {};
 };
 
 export const deleteSubTask = async (projectId: string, subTaskId: string) => {
@@ -117,11 +123,13 @@ export const deleteSubTask = async (projectId: string, subTaskId: string) => {
     try {
         const result = await sql`
             DELETE FROM subtasks s
-            USING tasks t, projects p
-            WHERE s.id = ${subTaskId} AND s.task_id = t.id
-              AND t.project_id = p.id
-              AND p.id = ${projectId} AND p.user_id = ${userId}
-            `;
+            USING tasks t, project_members m
+            WHERE s.id = ${subTaskId}
+              AND s.task_id = t.id
+              AND t.project_id = ${projectId}
+              AND m.project_id = t.project_id
+              AND m.user_id = ${userId}
+        `;
         if (result.count === 0) {
             return {
                 message: 'Subtask not found or you do not have access to it',
@@ -132,6 +140,34 @@ export const deleteSubTask = async (projectId: string, subTaskId: string) => {
         return { message: 'Database Error: Failed to delete subtask' };
     }
 
-    revalidatePath(`/dashboard/projects/${projectId}`);
-    redirect(`/dashboard/projects/${projectId}`);
+    revalidatePath('/dashboard', 'layout');
+};
+
+export const toggleSubTask = async (
+    projectId: string,
+    subTaskId: string,
+    status: Status,
+) => {
+    const session = await auth();
+    const userId = session?.user?.id;
+    if (!userId) return;
+    if (!STATUSES.includes(status)) return;
+
+    try {
+        await sql`
+            UPDATE subtasks s
+            SET status = ${status}
+            FROM tasks t
+            JOIN project_members m ON m.project_id = t.project_id
+            WHERE s.id = ${subTaskId}
+              AND s.task_id = t.id
+              AND t.project_id = ${projectId}
+              AND m.user_id = ${userId}
+        `;
+    } catch (error) {
+        console.error(error);
+        return;
+    }
+
+    revalidatePath('/dashboard', 'layout');
 };

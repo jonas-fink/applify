@@ -1,18 +1,73 @@
-import { Project } from '@/app/lib/definitions';
+import type { Project } from '@/app/lib/definitions';
+import { InviteControl } from './inviteControl';
+import { ProjectEditor } from './projectEditor';
 
-export default function ProjectHeader({ project }: { project: Project }) {
+const dueLabel = (due: string | null) =>
+    due ? String(due).slice(0, 10) : null;
+
+const initials = (name: string) => {
+    const letters = name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
+    return letters || '?';
+};
+
+export default function ProjectHeader({
+    project,
+    inviteExpiresAt,
+}: {
+    project: Project;
+    inviteExpiresAt: string | null;
+}) {
+    const due = dueLabel(project.due);
+    const isOwner = project.role === 'owner';
+
     return (
-        <div className="flex flex-col gap-4 p-4 border-b border-sidebar-border">
-            <h1 className="text-3xl font-mono font-bold">{project.title}</h1>
-            <details>
-                <summary>Description</summary>
-                {project.description}
-            </details>
-
-            <div className="flex justify-between">
-                <p className="text-destructive font-bold">{project.due}</p>
-                <p className="text-muted-foreground">{project.status}</p>
+        <header className="flex flex-col gap-4 border-b border-sidebar-border px-6 py-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="font-mono text-3xl font-bold">
+                        {project.title}
+                    </h1>
+                    {project.description && (
+                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                            {project.description}
+                        </p>
+                    )}
+                </div>
+                {isOwner && (
+                    <InviteControl
+                        projectId={project.id}
+                        expiresAt={inviteExpiresAt}
+                    />
+                )}
             </div>
-        </div>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <div className="flex -space-x-2">
+                    {project.members.map((member) => (
+                        <span
+                            key={member.id}
+                            title={`${member.name} · ${member.role}`}
+                            className="flex size-8 items-center justify-center rounded-full border border-background bg-secondary text-xs font-medium text-secondary-foreground"
+                        >
+                            {initials(member.name)}
+                        </span>
+                    ))}
+                </div>
+                <span>{project.members.map((member) => member.name).join(', ')}</span>
+                {due && <span className="text-destructive">Due {due}</span>}
+            </div>
+            {isOwner && (
+                <details className="rounded-lg border border-border px-4 py-3">
+                    <summary className="cursor-pointer text-sm font-medium">
+                        Edit project
+                    </summary>
+                    <ProjectEditor project={project} />
+                </details>
+            )}
+        </header>
     );
 }
