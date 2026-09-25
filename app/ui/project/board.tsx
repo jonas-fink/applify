@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import type { Status, Task } from '@/app/lib/definitions';
+import type { BoardStatus, Task } from '@/app/lib/definitions';
 import { AddTask } from './addTask';
 import { StatusColumn } from './statusColumn';
 import { TaskPanel } from './taskPanel';
 
-const STATUSES: Status[] = ['open', 'in progress', 'done'];
+const STATUSES: BoardStatus[] = ['open', 'in progress', 'done'];
 
 export function Board({
     projectId,
@@ -16,7 +16,8 @@ export function Board({
     tasks: Task[];
 }) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    const selected = tasks.find((task) => task.id === selectedId) ?? null;
+    const boardTasks = tasks.filter((task) => task.status !== 'archived');
+    const selected = boardTasks.find((task) => task.id === selectedId) ?? null;
 
     return (
         <>
@@ -26,7 +27,7 @@ export function Board({
                         key={status}
                         status={status}
                         projectId={projectId}
-                        tasks={tasks.filter((task) => task.status === status)}
+                        tasks={boardTasks.filter((task) => task.status === status)}
                         onOpen={setSelectedId}
                         composer={
                             status === 'open' ? (

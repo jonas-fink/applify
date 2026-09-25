@@ -1,0 +1,87 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { Button } from '@/app/ui/button';
+import type { TaskSummary } from '@/app/lib/summary';
+
+type SummaryResponse = TaskSummary & {
+    project: { id: string; title: string };
+    narrative: string | null;
+    narrativeError: string | null;
+    error?: string;
+};
+
+export function ProjectSummary({ projectId }: { projectId: string }) {
+    const [open, setOpen] = useState(false);
+    const [data, setData] = useState<SummaryResponse | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [pending, startTransition] = useTransition();
+
+    const load = () => {
+        setError(null);
+        startTransition(async () => {
+            const response = await fetch(`/api/projects/${projectId}/summary`);
+            const body = (await response.json()) as SummaryResponse;
+            if (!response.ok) {
+                setData(null);
+                setError(body.error ?? 'Could not load the summary.');
+                setOpen(true);
+                return;
+            }
+            setData(body);
+            setOpen(true);
+        });
+    };
+
+    return (
+        <div className="relative">
+            <Button
+                type="button"
+                variant="outline"
+                aria-expanded={open}
+                onClick={() => {
+                    if (open) {
+                        setOpen(false);
+                        return;
+                    }
+                    load();
+                }}
+            >
+                {pending ? 'Summarizing…' : 'Summary'}
+            </Button>
+            {open && (
+                <div className="absolute right-0 z-30 mt-2 w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg">
+                    {error && (
+                        <p className="text-sm text-destructive">{error}</p>
+                    )}
+                    {data && (
+                        <div className="space-y-3 text-sm">
+                            {data.narrative ? (
+                                <p>{data.narrative}</p>
+                            ) : (
+                                <p className="text-muted-foreground">
+                                    {data.narrativeError ??
+                                        'No written summary yet.'}
+                                </p>
+                            )}
+                            <p className="text-xs text-muted-foreground">
+                                Open {data.current.split.open} · In progress{' '}
+                                {data.current.split.inProgress} · Done{' '}
+                                {data.current.split.done} · Archived{' '}
+                                {data.current.split.archived}
+                            </p>
+                            {data.summary.overdueOpen.length > 0 && (
+                                <p className="text-xs text-destructive">
+                                    Overdue:{' '}
+                                    {data.summary.overdueOpen
+                                        .map((task) => task.title)
+                                        .join(', ')}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}

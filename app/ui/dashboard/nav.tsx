@@ -41,7 +41,8 @@ const Nav = ({ projects }: { projects: Project[] }) => {
                                 href={href}
                                 className={clsx(
                                     'flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm hover:bg-sidebar-accent',
-                                    pathname === href &&
+                                    (pathname === href ||
+                                        pathname.startsWith(`${href}/`)) &&
                                         'bg-sidebar-accent text-primary',
                                 )}
                             >

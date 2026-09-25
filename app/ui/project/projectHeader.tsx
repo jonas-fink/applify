@@ -1,6 +1,11 @@
+import Link from 'next/link';
+import clsx from 'clsx';
 import type { Project } from '@/app/lib/definitions';
 import { InviteControl } from './inviteControl';
 import { ProjectEditor } from './projectEditor';
+import { ProjectSummary } from './projectSummary';
+
+type Section = 'board' | 'archive' | 'members';
 
 const dueLabel = (due: string | null) =>
     due ? String(due).slice(0, 10) : null;
@@ -18,12 +23,31 @@ const initials = (name: string) => {
 export default function ProjectHeader({
     project,
     inviteExpiresAt,
+    section,
 }: {
     project: Project;
     inviteExpiresAt: string | null;
+    section: Section;
 }) {
     const due = dueLabel(project.due);
     const isOwner = project.role === 'owner';
+    const links: { href: string; label: string; section: Section }[] = [
+        {
+            href: `/dashboard/projects/${project.id}`,
+            label: 'Board',
+            section: 'board',
+        },
+        {
+            href: `/dashboard/projects/${project.id}/archive`,
+            label: 'Archive',
+            section: 'archive',
+        },
+        {
+            href: `/dashboard/projects/${project.id}/members`,
+            label: 'Members',
+            section: 'members',
+        },
+    ];
 
     return (
         <header className="flex flex-col gap-4 border-b border-sidebar-border px-6 py-5">
@@ -38,13 +62,35 @@ export default function ProjectHeader({
                         </p>
                     )}
                 </div>
-                {isOwner && (
-                    <InviteControl
-                        projectId={project.id}
-                        expiresAt={inviteExpiresAt}
-                    />
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                    <ProjectSummary projectId={project.id} />
+                    {isOwner && (
+                        <InviteControl
+                            projectId={project.id}
+                            expiresAt={inviteExpiresAt}
+                        />
+                    )}
+                </div>
             </div>
+            <nav className="flex flex-wrap gap-2">
+                {links.map((link) => (
+                    <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={
+                            section === link.section ? 'page' : undefined
+                        }
+                        className={clsx(
+                            'rounded-md px-3 py-1.5 text-sm font-medium',
+                            section === link.section
+                                ? 'bg-secondary text-secondary-foreground'
+                                : 'text-muted-foreground hover:bg-muted',
+                        )}
+                    >
+                        {link.label}
+                    </Link>
+                ))}
+            </nav>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <div className="flex -space-x-2">
                     {project.members.map((member) => (

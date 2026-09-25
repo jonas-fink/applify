@@ -7,7 +7,7 @@ import { sql } from './data';
 import { CreateTask, UpdateTask, type ProjectState } from './schemas';
 import type { Status } from './definitions';
 
-const STATUSES: Status[] = ['open', 'in progress', 'done'];
+const STATUSES: Status[] = ['open', 'in progress', 'done', 'archived'];
 
 export const createTask = async (
     projectId: string,

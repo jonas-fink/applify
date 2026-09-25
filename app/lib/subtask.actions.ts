@@ -5,9 +5,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { sql } from './data';
 import { CreateSubTask, UpdateSubTask, type ProjectState } from './schemas';
-import type { Status } from './definitions';
+import type { BoardStatus } from './definitions';
 
-const STATUSES: Status[] = ['open', 'in progress', 'done'];
+const STATUSES: BoardStatus[] = ['open', 'in progress', 'done'];
 
 export const createSubTask = async (
     projectId: string,
@@ -146,7 +146,7 @@ export const deleteSubTask = async (projectId: string, subTaskId: string) => {
 export const toggleSubTask = async (
     projectId: string,
     subTaskId: string,
-    status: Status,
+    status: BoardStatus,
 ) => {
     const session = await auth();
     const userId = session?.user?.id;

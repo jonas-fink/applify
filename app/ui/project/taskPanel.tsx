@@ -122,6 +122,7 @@ function EditTaskForm({
                         <option value="open">Open</option>
                         <option value="in progress">In progress</option>
                         <option value="done">Done</option>
+                        <option value="archived">Archived</option>
                     </select>
                 </label>
                 <label className="block text-sm">

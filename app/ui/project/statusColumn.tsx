@@ -2,10 +2,10 @@
 
 import { Check } from 'lucide-react';
 import { startTransition, useState, type ReactNode } from 'react';
-import type { Status, Task } from '@/app/lib/definitions';
+import type { BoardStatus, Task } from '@/app/lib/definitions';
 import { moveTask } from '@/app/lib/task.actions';
 
-const dots: Record<Status, string> = {
+const dots: Record<BoardStatus, string> = {
     open: 'bg-muted-foreground',
     'in progress': 'bg-chart-3',
     done: 'bg-primary',
@@ -22,7 +22,7 @@ export function StatusColumn({
     composer,
 }: {
     tasks: Task[];
-    status: Status;
+    status: BoardStatus;
     projectId: string;
     onOpen: (taskId: string) => void;
     composer?: ReactNode;
@@ -129,6 +129,26 @@ export function StatusColumn({
                                             {checklistDone}/{task.subtasks.length}
                                         </span>
                                     )}
+                                    <button
+                                        type="button"
+                                        draggable={false}
+                                        className="text-muted-foreground hover:text-foreground"
+                                        onMouseDown={(event) =>
+                                            event.stopPropagation()
+                                        }
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            startTransition(() =>
+                                                moveTask(
+                                                    projectId,
+                                                    task.id,
+                                                    'archived',
+                                                ),
+                                            );
+                                        }}
+                                    >
+                                        Archive
+                                    </button>
                                 </div>
                             </div>
                         </div>

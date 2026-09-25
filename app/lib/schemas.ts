@@ -37,7 +37,7 @@ export const TaskSchema = z.object({
         .trim()
         .optional()
         .transform((v) => v || undefined),
-    status: z.enum(['open', 'in progress', 'done']),
+    status: z.enum(['open', 'in progress', 'done', 'archived']),
     due: z
         .union([z.literal(''), z.iso.date('Invalid due date.')])
         .optional()

@@ -13,14 +13,16 @@ export type Member = {
     role: MemberRole;
 };
 
-export type Status = 'open' | 'in progress' | 'done';
+export type Status = 'open' | 'in progress' | 'done' | 'archived';
+
+export type BoardStatus = Exclude<Status, 'archived'>;
 
 export type SubTask = {
     id: string;
     task_id: string;
     title: string;
     description: string | null;
-    status: Status;
+    status: BoardStatus;
 };
 
 export type Task = {
@@ -40,7 +42,7 @@ export type Project = {
     user_id: string;
     title: string;
     description: string | null;
-    status: Status;
+    status: BoardStatus;
     due: string | null;
     created_at: string;
     updated_at: string;
