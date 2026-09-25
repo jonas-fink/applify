@@ -4,9 +4,7 @@ import { useActionState } from 'react';
 import { Button } from '@/app/ui/button';
 import type { Project } from '@/app/lib/definitions';
 import { deleteProject, updateProject } from '@/app/lib/project.actions';
-
-const fieldClass =
-    'w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+import { fieldClass } from '@/app/ui/due';
 
 export function ProjectEditor({ project }: { project: Project }) {
     const update = updateProject.bind(null, project.id);
@@ -22,7 +20,7 @@ export function ProjectEditor({ project }: { project: Project }) {
         <div className="mt-4 grid gap-6 border-t border-sidebar-border pt-4 lg:grid-cols-[minmax(0,1fr)_auto]">
             <form action={formAction} className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-sm sm:col-span-2">
-                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         Title
                     </span>
                     <input
@@ -34,7 +32,7 @@ export function ProjectEditor({ project }: { project: Project }) {
                     />
                 </label>
                 <label className="block text-sm sm:col-span-2">
-                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         Description
                     </span>
                     <textarea
@@ -45,7 +43,7 @@ export function ProjectEditor({ project }: { project: Project }) {
                     />
                 </label>
                 <label className="block text-sm">
-                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         Status
                     </span>
                     <select
@@ -59,7 +57,7 @@ export function ProjectEditor({ project }: { project: Project }) {
                     </select>
                 </label>
                 <label className="block text-sm">
-                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         Due
                     </span>
                     <input

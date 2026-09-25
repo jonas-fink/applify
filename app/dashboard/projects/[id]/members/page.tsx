@@ -26,9 +26,9 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                 inviteExpiresAt={invite?.expiresAt ?? null}
                 section="members"
             />
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-6">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-7">
                 <div>
-                    <h2 className="font-mono text-xl font-bold">Members</h2>
+                    <h2 className="text-lg font-semibold tracking-tight">Members</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {isOwner
                             ? 'Removing someone takes away their access to the board, archive, and summary. Their tasks stay on the project.'

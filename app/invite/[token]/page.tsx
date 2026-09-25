@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { buttonVariants } from '@/app/ui/button';
 import { fetchInvitePreview } from '@/app/lib/data';
 import { joinProject } from '@/app/lib/join-project';
@@ -19,9 +20,19 @@ function InviteCard({
 }) {
     return (
         <div className="flex min-h-screen w-full items-center justify-center p-6">
-            <div className="w-full max-w-md rounded-md bg-card-foreground px-6 pt-8 pb-6 text-accent">
-                <h1 className="font-mono text-2xl">{title}</h1>
-                <p className="mt-3 text-sm">{body}</p>
+            <div className="w-full max-w-md rounded-xl border border-border bg-card p-7">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-primary">
+                    <Check
+                        className="size-4 text-primary-foreground"
+                        strokeWidth={3}
+                    />
+                </span>
+                <h1 className="mt-5 text-[1.375rem] font-semibold tracking-tight">
+                    {title}
+                </h1>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    {body}
+                </p>
                 {children}
             </div>
         </div>
@@ -76,7 +87,7 @@ export default async function Page(props: {
                 </Link>
                 <Link
                     href={`/sign-up?callbackUrl=${callbackQuery}`}
-                    className="text-sm text-chart-4 hover:text-chart-3"
+                    className="text-sm font-medium text-primary hover:underline"
                 >
                     Sign up
                 </Link>
