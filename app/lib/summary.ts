@@ -168,7 +168,7 @@ export const narrateSummary = async (
         throw new Error('Add GEMINI_API_KEY to write this summary.');
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
     const promptPayload = {
         ...summary,
         done: {
@@ -223,7 +223,15 @@ export const narrateSummary = async (
     );
 
     if (!response.ok) {
-        throw new Error(`Gemini request failed (${response.status}).`);
+        const failure = (await response.json().catch(() => null)) as {
+            error?: { message?: string };
+        } | null;
+        const detail = failure?.error?.message;
+        throw new Error(
+            detail
+                ? `Gemini request failed (${response.status}): ${detail}`
+                : `Gemini request failed (${response.status}).`,
+        );
     }
 
     const data = (await response.json()) as {

@@ -1,18 +1,17 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import clsx from 'clsx';
+import { Archive, Check, Clock } from 'lucide-react';
 import { startTransition, useState, type ReactNode } from 'react';
 import type { BoardStatus, Task } from '@/app/lib/definitions';
 import { moveTask } from '@/app/lib/task.actions';
+import { formatDue } from '@/app/ui/due';
 
 const dots: Record<BoardStatus, string> = {
-    open: 'bg-muted-foreground',
-    'in progress': 'bg-chart-3',
-    done: 'bg-primary',
+    open: 'bg-status-open',
+    'in progress': 'bg-status-progress',
+    done: 'bg-status-done',
 };
-
-const dueLabel = (due: string | null) =>
-    due ? String(due).slice(0, 10) : null;
 
 export function StatusColumn({
     tasks,
@@ -44,23 +43,23 @@ export function StatusColumn({
                     startTransition(() => moveTask(projectId, taskId, status));
                 }
             }}
-            className={`flex min-w-72 flex-1 flex-col gap-3 rounded-xl border p-3 ${
-                over
-                    ? 'border-primary bg-muted/70'
-                    : 'border-transparent bg-muted/40'
-            }`}
+            className="flex min-w-68 flex-1 flex-col gap-2.5"
         >
-            <h2 className="flex items-center justify-between gap-2 px-1 font-mono text-sm font-bold capitalize">
-                <span className="flex items-center gap-2">
-                    <span className={`size-2 rounded-full ${dots[status]}`} />
+            <div className="flex items-center gap-2 px-1 pb-0.5">
+                <span className={`size-1.75 rounded-full ${dots[status]}`} />
+                <h2 className="text-[0.78125rem] font-semibold capitalize">
                     {status}
+                </h2>
+                <span className="font-mono text-[0.71875rem] text-muted-foreground">
+                    {tasks.length}
                 </span>
-                <span className="text-muted-foreground">{tasks.length}</span>
-            </h2>
+            </div>
+
             {composer}
+
             {tasks.map((task) => {
                 const done = task.status === 'done';
-                const due = dueLabel(task.due);
+                const due = formatDue(task.due);
                 const checklistDone = task.subtasks.filter(
                     (subtask) => subtask.status === 'done',
                 ).length;
@@ -73,9 +72,14 @@ export function StatusColumn({
                             event.dataTransfer.effectAllowed = 'move';
                         }}
                         onClick={() => onOpen(task.id)}
-                        className="cursor-grab rounded-lg border border-sidebar-border bg-card p-3 select-none active:cursor-grabbing"
+                        className={clsx(
+                            'group cursor-grab rounded-xl border p-3 transition-colors select-none active:cursor-grabbing',
+                            done
+                                ? 'border-sidebar-border bg-card/60'
+                                : 'border-border bg-card hover:border-primary/50',
+                        )}
                     >
-                        <div className="flex items-start gap-2">
+                        <div className="flex items-start gap-2.5">
                             <button
                                 type="button"
                                 role="checkbox"
@@ -95,44 +99,56 @@ export function StatusColumn({
                                         ),
                                     );
                                 }}
-                                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${
+                                className={clsx(
+                                    'mt-px flex size-3.75 shrink-0 items-center justify-center rounded-sm border-[1.5px]',
                                     done
-                                        ? 'border-primary bg-primary text-primary-foreground'
-                                        : 'border-muted-foreground'
-                                }`}
+                                        ? 'border-status-done bg-status-done text-background'
+                                        : 'border-muted-foreground',
+                                )}
                             >
-                                {done && <Check className="size-3" />}
+                                {done && (
+                                    <Check className="size-2.5" strokeWidth={3.5} />
+                                )}
                             </button>
-                            <div className="min-w-0">
+
+                            <div className="min-w-0 flex-1">
                                 <p
-                                    className={`font-medium ${
-                                        done
-                                            ? 'text-muted-foreground line-through'
-                                            : ''
-                                    }`}
+                                    className={clsx(
+                                        'text-[0.84375rem] leading-snug font-medium',
+                                        done &&
+                                            'text-muted-foreground line-through',
+                                    )}
                                 >
                                     {task.title}
                                 </p>
-                                {task.description && (
-                                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                                {task.description && !done && (
+                                    <p className="mt-1.25 line-clamp-2 text-[0.78125rem] leading-snug text-muted-foreground">
                                         {task.description}
                                     </p>
                                 )}
-                                <div className="mt-2 flex items-center gap-3 text-xs">
-                                    {due && (
-                                        <span className="text-destructive">
-                                            {due}
-                                        </span>
-                                    )}
+                                <div className="mt-2.5 flex items-center gap-2">
+                                    {due &&
+                                        (due.overdue && !done ? (
+                                            <span className="flex h-4.75 items-center gap-1 rounded-md bg-destructive/12 px-1.5 font-mono text-[0.65625rem] text-destructive">
+                                                <Clock className="size-2.5" />
+                                                {due.label}
+                                            </span>
+                                        ) : (
+                                            <span className="font-mono text-[0.65625rem] text-muted-foreground">
+                                                {due.label}
+                                            </span>
+                                        ))}
                                     {task.subtasks.length > 0 && (
-                                        <span className="text-muted-foreground">
-                                            {checklistDone}/{task.subtasks.length}
+                                        <span className="font-mono text-[0.65625rem] text-muted-foreground">
+                                            {checklistDone}/
+                                            {task.subtasks.length}
                                         </span>
                                     )}
                                     <button
                                         type="button"
                                         draggable={false}
-                                        className="text-muted-foreground hover:text-foreground"
+                                        aria-label={`Archive “${task.title}”`}
+                                        className="ml-auto flex size-5 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
                                         onMouseDown={(event) =>
                                             event.stopPropagation()
                                         }
@@ -147,7 +163,7 @@ export function StatusColumn({
                                             );
                                         }}
                                     >
-                                        Archive
+                                        <Archive className="size-3.25" />
                                     </button>
                                 </div>
                             </div>
@@ -155,10 +171,18 @@ export function StatusColumn({
                     </article>
                 );
             })}
-            {tasks.length === 0 && (
-                <p className="rounded-lg border border-dashed border-sidebar-border px-3 py-6 text-center text-sm text-muted-foreground">
-                    No tasks
+
+            {over ? (
+                <p className="flex h-13 items-center justify-center rounded-xl border-[1.5px] border-dashed border-primary bg-primary/7 text-xs font-medium text-primary">
+                    Drop to move here
                 </p>
+            ) : (
+                tasks.length === 0 &&
+                !composer && (
+                    <p className="rounded-xl border border-dashed border-sidebar-border px-3 py-6 text-center text-[0.8125rem] text-muted-foreground">
+                        No tasks
+                    </p>
+                )
             )}
         </section>
     );

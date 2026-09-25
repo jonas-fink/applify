@@ -99,7 +99,7 @@ function RestoreControl({
                     onChange={(event) =>
                         setStatus(event.target.value as BoardStatus)
                     }
-                    className="ml-2 rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground"
+                    className="ml-2 rounded-lg border border-border bg-card px-2 py-1 text-sm text-foreground"
                 >
                     <option value="open">Open</option>
                     <option value="in progress">In progress</option>

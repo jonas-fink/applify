@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import type { Project } from '@/app/lib/definitions';
+import { formatDue } from '@/app/ui/due';
 import { InviteControl } from './inviteControl';
 import { ProjectEditor } from './projectEditor';
 import { ProjectSummary } from './projectSummary';
 
 type Section = 'board' | 'archive' | 'members';
-
-const dueLabel = (due: string | null) =>
-    due ? String(due).slice(0, 10) : null;
 
 const initials = (name: string) => {
     const letters = name
@@ -29,7 +27,7 @@ export default function ProjectHeader({
     inviteExpiresAt: string | null;
     section: Section;
 }) {
-    const due = dueLabel(project.due);
+    const due = formatDue(project.due);
     const isOwner = project.role === 'owner';
     const links: { href: string; label: string; section: Section }[] = [
         {
@@ -50,14 +48,47 @@ export default function ProjectHeader({
     ];
 
     return (
-        <header className="flex flex-col gap-4 border-b border-sidebar-border px-6 py-5">
+        <header className="flex flex-col gap-3.5 border-b border-sidebar-border px-6 pt-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <h1 className="font-mono text-3xl font-bold">
+                    <h1 className="text-[1.3125rem] font-semibold tracking-tight">
                         {project.title}
                     </h1>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-[0.78125rem] text-muted-foreground">
+                        <div className="flex -space-x-1.5">
+                            {project.members.map((member) => (
+                                <span
+                                    key={member.id}
+                                    title={`${member.name} · ${member.role}`}
+                                    className="flex size-5 items-center justify-center rounded-full border-2 border-background bg-secondary text-[0.5625rem] font-semibold text-secondary-foreground"
+                                >
+                                    {initials(member.name)}
+                                </span>
+                            ))}
+                        </div>
+                        <span>
+                            {project.members.length}{' '}
+                            {project.members.length === 1
+                                ? 'member'
+                                : 'members'}
+                        </span>
+                        {due && (
+                            <>
+                                <span className="size-0.75 rounded-full bg-border" />
+                                <span
+                                    className={clsx(
+                                        'font-mono',
+                                        due.overdue && 'text-destructive',
+                                    )}
+                                >
+                                    {due.overdue ? 'Overdue ' : 'Due '}
+                                    {due.label}
+                                </span>
+                            </>
+                        )}
+                    </div>
                     {project.description && (
-                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                        <p className="mt-2.5 max-w-2xl text-[0.8125rem] leading-relaxed text-muted-foreground">
                             {project.description}
                         </p>
                     )}
@@ -72,7 +103,17 @@ export default function ProjectHeader({
                     )}
                 </div>
             </div>
-            <nav className="flex flex-wrap gap-2">
+
+            {isOwner && (
+                <details className="group rounded-lg border border-border bg-card/60 px-3.5 py-2.5">
+                    <summary className="cursor-pointer text-[0.8125rem] font-medium text-muted-foreground hover:text-foreground">
+                        Edit project
+                    </summary>
+                    <ProjectEditor project={project} />
+                </details>
+            )}
+
+            <nav className="flex gap-6">
                 {links.map((link) => (
                     <Link
                         key={link.href}
@@ -81,39 +122,16 @@ export default function ProjectHeader({
                             section === link.section ? 'page' : undefined
                         }
                         className={clsx(
-                            'rounded-md px-3 py-1.5 text-sm font-medium',
+                            '-mb-px flex h-9 items-center border-b-2 text-[0.84375rem] transition-colors',
                             section === link.section
-                                ? 'bg-secondary text-secondary-foreground'
-                                : 'text-muted-foreground hover:bg-muted',
+                                ? 'border-primary font-semibold text-foreground'
+                                : 'border-transparent font-medium text-muted-foreground hover:text-foreground',
                         )}
                     >
                         {link.label}
                     </Link>
                 ))}
             </nav>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                <div className="flex -space-x-2">
-                    {project.members.map((member) => (
-                        <span
-                            key={member.id}
-                            title={`${member.name} · ${member.role}`}
-                            className="flex size-8 items-center justify-center rounded-full border border-background bg-secondary text-xs font-medium text-secondary-foreground"
-                        >
-                            {initials(member.name)}
-                        </span>
-                    ))}
-                </div>
-                <span>{project.members.map((member) => member.name).join(', ')}</span>
-                {due && <span className="text-destructive">Due {due}</span>}
-            </div>
-            {isOwner && (
-                <details className="rounded-lg border border-border px-4 py-3">
-                    <summary className="cursor-pointer text-sm font-medium">
-                        Edit project
-                    </summary>
-                    <ProjectEditor project={project} />
-                </details>
-            )}
         </header>
     );
 }

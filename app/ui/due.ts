@@ -1,5 +1,5 @@
 // Due dates were rendered red everywhere. Red means overdue, nothing else.
-// "today" is the renderer's local day, so a server/client timezone
+// ponytail: "today" is the renderer's local day, so a server/client timezone
 // split can disagree by one day. Pass the viewer's timezone in if that matters.
 export function formatDue(due: string | null | undefined) {
     if (!due) return null;

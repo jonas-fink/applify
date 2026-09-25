@@ -103,7 +103,7 @@ export function InviteControl({
                                 readOnly
                                 value={link}
                                 aria-label="Invite link"
-                                className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs"
+                                className="w-full rounded-lg border border-border bg-card px-3 py-2 font-mono text-xs text-muted-foreground"
                                 onFocus={(event) => event.currentTarget.select()}
                             />
                             <Button
