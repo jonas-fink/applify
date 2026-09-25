@@ -21,7 +21,7 @@ export function Board({
 
     return (
         <>
-            <div className="flex items-start gap-4 overflow-x-auto p-4 md:p-6">
+            <div className="flex items-start gap-3.5 overflow-x-auto px-6 py-5">
                 {STATUSES.map((status) => (
                     <StatusColumn
                         key={status}

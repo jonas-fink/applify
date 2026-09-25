@@ -2,14 +2,9 @@
 
 import Link from 'next/link';
 import { Button } from './button';
+import { fieldClass } from '@/app/ui/due';
 import { useActionState } from 'react';
-import {
-    ArrowRightIcon,
-    AtSign,
-    KeyIcon,
-    FileExclamationPointIcon,
-    UserRound,
-} from 'lucide-react';
+import { ArrowRight, CircleAlert } from 'lucide-react';
 import { registerAction } from '../lib/actions';
 
 export default function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
@@ -20,109 +15,96 @@ export default function SignUpForm({ callbackUrl }: { callbackUrl: string }) {
     const joining = callbackUrl.startsWith('/invite/');
 
     return (
-        <form action={formAction} className="space-y-3">
-            <div className="flex-1 rounded-md bg-card-foreground px-6 pt-8 pb-4 text-accent">
-                <h1 className="font-mono text-2xl">
-                    {joining
-                        ? 'Join your team on Applify'
-                        : 'Become an Applify member'}
-                </h1>
-                <div className="w-full">
-                    <div>
-                        <label
-                            className="mt-5 mb-3 block text-xs font-medium text-accent"
-                            htmlFor="name"
-                        >
-                            Username
-                        </label>
-                        <div className="relative">
-                            <input
-                                className="peer block w-full rounded-md border border-border py-1.5 pl-10 text-sm outline-2 placeholder:text-muted-foreground"
-                                type="text"
-                                id="name"
-                                name="name"
-                                placeholder="Enter your name"
-                                required
-                            />
-                            <UserRound className="pointer-events-none absolute top-1/2 left-3 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground peer-focus:text-accent" />
-                        </div>
-                    </div>
-                </div>
-                <div className="w-full">
-                    <div>
-                        <label
-                            className="mt-5 mb-3 block text-xs font-medium text-accent"
-                            htmlFor="email"
-                        >
-                            Email
-                        </label>
-                        <div className="relative">
-                            <input
-                                className="peer block w-full rounded-md border border-border py-1.5 pl-10 text-sm outline-2 placeholder:text-muted-foreground"
-                                type="email"
-                                id="email"
-                                name="email"
-                                placeholder="john@example.com"
-                                required
-                            />
-                            <AtSign className="pointer-events-none absolute top-1/2 left-3 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground peer-focus:text-accent" />
-                        </div>
-                    </div>
-                    <div className="mt-4">
-                        <label
-                            className="mt-5 mb-3 block text-xs font-medium text-accent"
-                            htmlFor="password"
-                        >
-                            Password
-                        </label>
-                        <div className="relative">
-                            <input
-                                className="peer block w-full rounded-md border border-border py-1.5 pl-10 text-sm outline-2 placeholder:text-muted-foreground"
-                                id="password"
-                                name="password"
-                                type="password"
-                                placeholder="Enter password"
-                                required
-                                minLength={8}
-                            />
-                            <KeyIcon className="pointer-events-none absolute top-1/2 left-3 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground peer-focus:text-accent" />
-                        </div>
-                    </div>
-                </div>
+        <form action={formAction}>
+            <h1 className="text-[1.75rem] font-semibold tracking-tight">
+                Create your account
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+                Takes about twenty seconds.
+            </p>
+
+            <div className="mt-8 flex flex-col gap-4.5">
+                <label className="flex flex-col gap-1.5">
+                    <span className="text-[0.8125rem] font-medium">Name</span>
+                    <input
+                        className={fieldClass}
+                        type="text"
+                        name="name"
+                        placeholder="Jonas Weber"
+                        autoComplete="name"
+                        required
+                    />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                    <span className="text-[0.8125rem] font-medium">Email</span>
+                    <input
+                        className={fieldClass}
+                        type="email"
+                        name="email"
+                        placeholder="john@example.com"
+                        autoComplete="email"
+                        required
+                    />
+                </label>
+
+                <label className="flex flex-col gap-1.5">
+                    <span className="text-[0.8125rem] font-medium">
+                        Password
+                    </span>
+                    <input
+                        className={fieldClass}
+                        name="password"
+                        type="password"
+                        placeholder="••••••••"
+                        autoComplete="new-password"
+                        required
+                        minLength={8}
+                    />
+                    <span className="text-xs text-muted-foreground">
+                        At least 8 characters.
+                    </span>
+                </label>
+
                 <input type="hidden" name="redirectTo" value={callbackUrl} />
-                <div className="flex items-center justify-between">
-                    <Button type="submit" className="mt-4" disabled={isPending}>
-                        Sign up <ArrowRightIcon className="ml-auto h-5 w-5" />
-                    </Button>
-                    <p className="mt-4">
-                        Already a user?{' '}
-                        <Link
-                            href={
-                                joining
-                                    ? `/?callbackUrl=${encodeURIComponent(callbackUrl)}`
-                                    : '/'
-                            }
-                            className="text-chart-4 hover:text-chart-3"
-                        >
-                            Log in
-                        </Link>
-                    </p>
-                </div>
-                <div
-                    className="flex h-8 items-end space-x-1"
-                    aria-live="polite"
-                    aria-atomic="true"
+
+                <Button
+                    type="submit"
+                    size="lg"
+                    className="mt-1 w-full"
+                    disabled={isPending}
                 >
-                    {state?.error && (
-                        <>
-                            <FileExclamationPointIcon className="h-5 w-5 text-destructive" />
-                            <p className="text-sm text-destructive">
-                                {state.error}
-                            </p>
-                        </>
-                    )}
-                </div>
+                    {isPending
+                        ? 'Creating…'
+                        : joining
+                          ? 'Create account and join'
+                          : 'Create account'}
+                    <ArrowRight className="size-4" />
+                </Button>
             </div>
+
+            <div aria-live="polite" aria-atomic="true">
+                {state?.error && (
+                    <p className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[0.8125rem] leading-snug text-destructive">
+                        <CircleAlert className="mt-px size-4 shrink-0" />
+                        {state.error}
+                    </p>
+                )}
+            </div>
+
+            <p className="mt-7 border-t border-border pt-7 text-[0.8125rem] text-muted-foreground">
+                Already have an account?{' '}
+                <Link
+                    href={
+                        joining
+                            ? `/?callbackUrl=${encodeURIComponent(callbackUrl)}`
+                            : '/'
+                    }
+                    className="font-medium text-primary hover:underline"
+                >
+                    Log in
+                </Link>
+            </p>
         </form>
     );
 }

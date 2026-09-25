@@ -4,9 +4,7 @@ import { useActionState, useEffect, useRef } from 'react';
 import { Button } from '@/app/ui/button';
 import { createTask } from '@/app/lib/task.actions';
 import type { ProjectState } from '@/app/lib/schemas';
-
-const fieldClass =
-    'w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+import { fieldClass } from '@/app/ui/due';
 
 export function AddTask({ projectId }: { projectId: string }) {
     const formRef = useRef<HTMLFormElement>(null);

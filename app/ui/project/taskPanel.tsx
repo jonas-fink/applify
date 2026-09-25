@@ -1,19 +1,17 @@
 'use client';
 
-import { Check, X } from 'lucide-react';
+import { Check, Trash2, X } from 'lucide-react';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { Button } from '@/app/ui/button';
 import type { Task } from '@/app/lib/definitions';
 import type { ProjectState } from '@/app/lib/schemas';
 import { deleteTask, updateTask } from '@/app/lib/task.actions';
+import { fieldClass } from '@/app/ui/due';
 import {
     createSubTask,
     deleteSubTask,
     toggleSubTask,
 } from '@/app/lib/subtask.actions';
-
-const fieldClass =
-    'w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 export function TaskPanel({
     projectId,
@@ -44,22 +42,25 @@ export function TaskPanel({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="task-panel-title"
-                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-sidebar-border bg-background shadow-xl"
+                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-96 flex-col border-l border-sidebar-border bg-sidebar shadow-2xl"
             >
-                <div className="flex items-center justify-between border-b border-sidebar-border px-5 py-4">
-                    <h2 id="task-panel-title" className="font-mono font-bold">
-                        Task
+                <div className="flex items-start justify-between gap-3 border-b border-sidebar-border px-5 py-4">
+                    <h2
+                        id="task-panel-title"
+                        className="text-[1.0625rem] leading-snug font-semibold tracking-tight"
+                    >
+                        {task.title}
                     </h2>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Close"
-                        className="rounded-md p-1 hover:bg-muted"
+                        className="flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                         <X className="size-4" />
                     </button>
                 </div>
-                <div className="flex-1 space-y-8 overflow-y-auto px-5 py-5">
+                <div className="flex-1 space-y-7 overflow-y-auto px-5 py-5">
                     <EditTaskForm
                         key={task.updated_at}
                         projectId={projectId}
@@ -87,7 +88,7 @@ function EditTaskForm({
     return (
         <form action={formAction} className="space-y-3">
             <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                     Title
                 </span>
                 <input
@@ -99,7 +100,7 @@ function EditTaskForm({
                 />
             </label>
             <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                     Description
                 </span>
                 <textarea
@@ -111,7 +112,7 @@ function EditTaskForm({
             </label>
             <div className="grid grid-cols-2 gap-3">
                 <label className="block text-sm">
-                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         Status
                     </span>
                     <select
@@ -126,7 +127,7 @@ function EditTaskForm({
                     </select>
                 </label>
                 <label className="block text-sm">
-                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
                         Due
                     </span>
                     <input
@@ -150,7 +151,17 @@ function Checklist({ projectId, task }: { projectId: string; task: Task }) {
 
     return (
         <section className="space-y-3">
-            <h3 className="text-sm font-medium">Checklist</h3>
+            <div className="flex items-baseline justify-between">
+                <h3 className="text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                    Checklist
+                </h3>
+                {task.subtasks.length > 0 && (
+                    <span className="font-mono text-[0.71875rem] text-muted-foreground">
+                        {task.subtasks.filter((s) => s.status === 'done').length}/
+                        {task.subtasks.length}
+                    </span>
+                )}
+            </div>
             {task.subtasks.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                     No checklist items yet.
@@ -183,13 +194,18 @@ function Checklist({ projectId, task }: { projectId: string; task: Task }) {
                                             ),
                                         )
                                     }
-                                    className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${
+                                    className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border-[1.5px] ${
                                         done
-                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            ? 'border-status-done bg-status-done text-background'
                                             : 'border-muted-foreground'
                                     }`}
                                 >
-                                    {done && <Check className="size-3" />}
+                                    {done && (
+                                        <Check
+                                            className="size-2.5"
+                                            strokeWidth={3.5}
+                                        />
+                                    )}
                                 </button>
                                 <span
                                     className={`min-w-0 flex-1 text-sm ${
@@ -286,6 +302,7 @@ function DeleteTaskForm({
             }}
         >
             <Button type="submit" variant="destructive" disabled={pending}>
+                <Trash2 className="size-4" />
                 Delete task
             </Button>
             {state.message && (

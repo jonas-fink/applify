@@ -1,58 +1,92 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import { Button } from '@/app/ui/button';
+import { fieldClass } from '@/app/ui/due';
 import { createProject } from '@/app/lib/project.actions';
 
-const fieldClass =
-    'w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
-
 export function CreateProject() {
+    const [open, setOpen] = useState(false);
     const [state, formAction, pending] = useActionState(createProject, {});
 
     return (
-        <form
-            action={formAction}
-            className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_auto] lg:items-end"
-        >
-            <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Title
-                </span>
-                <input
-                    name="title"
-                    required
-                    maxLength={100}
-                    placeholder="Website launch"
-                    className={fieldClass}
-                />
-            </label>
-            <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Description
-                </span>
-                <input
-                    name="description"
-                    placeholder="Optional"
-                    className={fieldClass}
-                />
-            </label>
-            <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Due
-                </span>
-                <input name="due" type="date" className={fieldClass} />
-            </label>
-            <input type="hidden" name="status" value="open" />
-            <Button type="submit" disabled={pending}>
-                {pending ? 'Creating…' : 'Create project'}
+        <div className="relative">
+            <Button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+            >
+                <Plus className="size-4" />
+                New project
             </Button>
-            {state.message && (
-                <p className="text-sm text-destructive sm:col-span-2 lg:col-span-4">
-                    {state.message}
-                    {state.errors?.title?.[0] ? ` ${state.errors.title[0]}` : ''}
-                </p>
+
+            {open && (
+                // ponytail: stays open after a successful create; the revalidate
+                // repaints the list behind it. Close it on success if that nags.
+                <form
+                    action={formAction}
+                    className="absolute top-11 left-0 z-30 flex w-84 max-w-[calc(100vw-3rem)] flex-col gap-3 rounded-xl border border-border bg-popover p-4 shadow-xl"
+                >
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-sm font-semibold">New project</h2>
+                        <button
+                            type="button"
+                            aria-label="Close"
+                            onClick={() => setOpen(false)}
+                            className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                        >
+                            <X className="size-3.5" />
+                        </button>
+                    </div>
+
+                    <label className="flex flex-col gap-1.5">
+                        <span className="text-[0.8125rem] font-medium">
+                            Title
+                        </span>
+                        <input
+                            name="title"
+                            required
+                            maxLength={100}
+                            placeholder="Website launch"
+                            className={fieldClass}
+                        />
+                    </label>
+
+                    <label className="flex flex-col gap-1.5">
+                        <span className="text-[0.8125rem] font-medium">
+                            Description
+                        </span>
+                        <input
+                            name="description"
+                            placeholder="Optional"
+                            className={fieldClass}
+                        />
+                    </label>
+
+                    <label className="flex flex-col gap-1.5">
+                        <span className="text-[0.8125rem] font-medium">
+                            Due
+                        </span>
+                        <input name="due" type="date" className={fieldClass} />
+                    </label>
+
+                    <input type="hidden" name="status" value="open" />
+
+                    <Button type="submit" className="mt-1" disabled={pending}>
+                        {pending ? 'Creating…' : 'Create project'}
+                    </Button>
+
+                    {state.message && (
+                        <p className="text-[0.8125rem] text-destructive">
+                            {state.message}
+                            {state.errors?.title?.[0]
+                                ? ` ${state.errors.title[0]}`
+                                : ''}
+                        </p>
+                    )}
+                </form>
             )}
-        </form>
+        </div>
     );
 }
