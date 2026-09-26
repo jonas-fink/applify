@@ -86,7 +86,7 @@ export function InviteControl({
                 Invite
             </Button>
             {open && (
-                <div className="absolute right-0 z-30 mt-2 w-80 rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg">
+                <div className="fixed inset-x-4 z-30 mt-2 w-auto rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:w-80">
                     <p className="text-sm text-muted-foreground">
                         Anyone with the link can join this project for 7 days.
                         Creating a new link replaces the previous one.

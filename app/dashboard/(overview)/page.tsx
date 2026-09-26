@@ -67,7 +67,10 @@ export default async function Page() {
                 ))}
             </div>
 
-            <ProjectList projects={projects} toolbar={<CreateProject />} />
+            <ProjectList
+                projects={projects}
+                toolbar={<CreateProject key="create-project" />}
+            />
         </div>
     );
 }

@@ -20,7 +20,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
     const isOwner = project.role === 'owner';
 
     return (
-        <div className="flex min-h-full flex-col">
+        <div className="flex min-h-full min-w-0 flex-col">
             <ProjectHeader
                 project={project}
                 inviteExpiresAt={invite?.expiresAt ?? null}
@@ -39,7 +39,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                     {project.members.map((member) => (
                         <li
                             key={member.id}
-                            className="flex items-center justify-between gap-4 px-4 py-3"
+                            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                         >
                             <div className="min-w-0">
                                 <p className="truncate font-medium">

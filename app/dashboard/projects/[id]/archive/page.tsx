@@ -19,7 +19,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
             : null;
 
     return (
-        <div className="flex min-h-full flex-col">
+        <div className="flex min-h-full min-w-0 flex-col">
             <ProjectHeader
                 project={project}
                 inviteExpiresAt={invite?.expiresAt ?? null}

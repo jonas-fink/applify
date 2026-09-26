@@ -53,7 +53,7 @@ export default function ProjectHeader({
     ];
 
     return (
-        <header className="flex flex-col gap-3.5 border-b border-sidebar-border px-6 pt-5">
+        <header className="flex min-w-0 flex-col gap-3.5 border-b border-sidebar-border px-4 pt-5 sm:px-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                     <h1 className="text-[1.3125rem] font-semibold tracking-tight">
@@ -118,7 +118,7 @@ export default function ProjectHeader({
                 </details>
             )}
 
-            <nav className="flex gap-6">
+            <nav className="-mx-4 flex gap-5 overflow-x-auto px-4 sm:mx-0 sm:gap-6 sm:overflow-visible sm:px-0">
                 {links.map((link) => (
                     <Link
                         key={link.href}
@@ -127,7 +127,7 @@ export default function ProjectHeader({
                             section === link.section ? 'page' : undefined
                         }
                         className={clsx(
-                            '-mb-px flex h-9 items-center border-b-2 text-[0.84375rem] transition-colors',
+                            '-mb-px flex h-9 shrink-0 items-center border-b-2 text-[0.84375rem] transition-colors',
                             section === link.section
                                 ? 'border-primary font-semibold text-foreground'
                                 : 'border-transparent font-medium text-muted-foreground hover:text-foreground',
