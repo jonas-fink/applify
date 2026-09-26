@@ -4,7 +4,7 @@ import { hashInviteToken } from './invite-token';
 
 export const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
-const isUuid = (value: string) =>
+export const isUuid = (value: string) =>
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
         value,
     );
@@ -41,12 +41,34 @@ const selectProjects = async (
                 ), '[]') AS members,
                 COALESCE((
                     SELECT json_agg(t ORDER BY t.created_at) FROM (
-                        SELECT t.*, COALESCE((
+                        SELECT t.*, u.name AS assignee_name, COALESCE((
                             SELECT json_agg(s) FROM subtasks s WHERE s.task_id = t.id
                         ), '[]') AS subtasks
-                        FROM tasks t WHERE t.project_id = p.id
+                        FROM tasks t
+                        LEFT JOIN users u ON u.id = t.assignee_id
+                        WHERE t.project_id = p.id
                     ) t
-                ), '[]') AS tasks
+                ), '[]') AS tasks,
+                COALESCE((
+                    SELECT json_agg(f ORDER BY f.created_at DESC) FROM (
+                        SELECT
+                            pf.id,
+                            pf.project_id,
+                            pf.task_id,
+                            pf.uploaded_by,
+                            uploader.name AS uploaded_by_name,
+                            pf.filename,
+                            pf.content_type,
+                            pf.size_bytes,
+                            pf.created_at,
+                            linked.title AS task_title
+                        FROM project_files pf
+                        JOIN users uploader ON uploader.id = pf.uploaded_by
+                        LEFT JOIN tasks linked ON linked.id = pf.task_id
+                        WHERE pf.project_id = p.id
+                          AND pf.status = 'ready'
+                    ) f
+                ), '[]') AS files
             FROM projects p
             JOIN project_members viewer
               ON viewer.project_id = p.id AND viewer.user_id = ${userId}

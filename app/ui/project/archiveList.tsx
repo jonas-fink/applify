@@ -2,7 +2,13 @@
 
 import { useState, useTransition } from 'react';
 import { Button } from '@/app/ui/button';
-import type { BoardStatus, Member, Task } from '@/app/lib/definitions';
+import type {
+    BoardStatus,
+    Member,
+    MemberRole,
+    ProjectFile,
+    Task,
+} from '@/app/lib/definitions';
 import { moveTask } from '@/app/lib/task.actions';
 import { TaskPanel } from './taskPanel';
 
@@ -12,11 +18,17 @@ const dueLabel = (due: string | null) =>
 export function ArchiveList({
     projectId,
     tasks,
+    files,
     members,
+    viewerId,
+    viewerRole,
 }: {
     projectId: string;
     tasks: Task[];
+    files: ProjectFile[];
     members: Member[];
+    viewerId: string;
+    viewerRole: MemberRole;
 }) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const archived = tasks.filter((task) => task.status === 'archived');
@@ -55,6 +67,9 @@ export function ArchiveList({
                                 {dueLabel(task.due)
                                     ? `Due ${dueLabel(task.due)} · `
                                     : ''}
+                                {task.assignee_name
+                                    ? `Assigned to ${task.assignee_name} · `
+                                    : ''}
                                 Can open: {who}
                             </p>
                         </button>
@@ -67,6 +82,10 @@ export function ArchiveList({
                     key={selected.id}
                     projectId={projectId}
                     task={selected}
+                    files={files}
+                    members={members}
+                    viewerId={viewerId}
+                    viewerRole={viewerRole}
                     onClose={() => setSelectedId(null)}
                 />
             )}

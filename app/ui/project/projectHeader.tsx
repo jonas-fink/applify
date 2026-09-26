@@ -6,7 +6,7 @@ import { InviteControl } from './inviteControl';
 import { ProjectEditor } from './projectEditor';
 import { ProjectSummary } from './projectSummary';
 
-type Section = 'board' | 'archive' | 'members';
+type Section = 'board' | 'files' | 'archive' | 'members';
 
 const initials = (name: string) => {
     const letters = name
@@ -34,6 +34,11 @@ export default function ProjectHeader({
             href: `/dashboard/projects/${project.id}`,
             label: 'Board',
             section: 'board',
+        },
+        {
+            href: `/dashboard/projects/${project.id}/files`,
+            label: 'Files',
+            section: 'files',
         },
         {
             href: `/dashboard/projects/${project.id}/archive`,

@@ -23,9 +23,12 @@ CREATE TABLE IF NOT EXISTS tasks (
     description TEXT,
     status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'in progress', 'done', 'archived')),
     due DATE,
+    assignee_id UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assignee_id UUID REFERENCES users(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS subtasks (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -56,6 +59,21 @@ CREATE TABLE IF NOT EXISTS project_invites (
 );
 
 CREATE INDEX IF NOT EXISTS project_invites_project_id_idx ON project_invites (project_id);
+
+CREATE TABLE IF NOT EXISTS project_files (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    task_id UUID REFERENCES tasks(id) ON DELETE SET NULL,
+    uploaded_by UUID NOT NULL REFERENCES users(id),
+    filename TEXT NOT NULL,
+    content_type TEXT NOT NULL,
+    size_bytes BIGINT NOT NULL,
+    storage_key TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'ready')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS project_files_project_id_idx ON project_files (project_id);
 
 INSERT INTO project_members (project_id, user_id, role)
 SELECT id, user_id, 'owner' FROM projects

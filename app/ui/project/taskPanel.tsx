@@ -3,7 +3,8 @@
 import { Check, Trash2, X } from 'lucide-react';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { Button } from '@/app/ui/button';
-import type { Task } from '@/app/lib/definitions';
+import type { Member, MemberRole, ProjectFile, Task } from '@/app/lib/definitions';
+import { ProjectFiles } from './projectFiles';
 import type { ProjectState } from '@/app/lib/schemas';
 import { deleteTask, updateTask } from '@/app/lib/task.actions';
 import { fieldClass } from '@/app/ui/due';
@@ -16,10 +17,18 @@ import {
 export function TaskPanel({
     projectId,
     task,
+    files,
+    members,
+    viewerId,
+    viewerRole,
     onClose,
 }: {
     projectId: string;
     task: Task;
+    files: ProjectFile[];
+    members: Member[];
+    viewerId: string;
+    viewerRole: MemberRole;
     onClose: () => void;
 }) {
     useEffect(() => {
@@ -65,7 +74,20 @@ export function TaskPanel({
                         key={task.updated_at}
                         projectId={projectId}
                         task={task}
+                        members={members}
                     />
+                    <section className="space-y-3">
+                        <h3 className="text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                            Files
+                        </h3>
+                        <ProjectFiles
+                            projectId={projectId}
+                            files={files}
+                            viewerId={viewerId}
+                            viewerRole={viewerRole}
+                            taskId={task.id}
+                        />
+                    </section>
                     <Checklist projectId={projectId} task={task} />
                     <DeleteTaskForm projectId={projectId} taskId={task.id} />
                 </div>
@@ -77,9 +99,11 @@ export function TaskPanel({
 function EditTaskForm({
     projectId,
     task,
+    members,
 }: {
     projectId: string;
     task: Task;
+    members: Member[];
 }) {
     const action = updateTask.bind(null, projectId, task.id);
     const [state, formAction, pending] = useActionState(action, {});
@@ -138,6 +162,23 @@ function EditTaskForm({
                     />
                 </label>
             </div>
+            <label className="block text-sm">
+                <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                    Assignee
+                </span>
+                <select
+                    name="assignee"
+                    defaultValue={task.assignee_id ?? ''}
+                    className={fieldClass}
+                >
+                    <option value="">Unassigned</option>
+                    {members.map((member) => (
+                        <option key={member.id} value={member.id}>
+                            {member.name}
+                        </option>
+                    ))}
+                </select>
+            </label>
             <Button type="submit" disabled={pending}>
                 {pending ? 'Saving…' : 'Save'}
             </Button>

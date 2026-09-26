@@ -36,7 +36,10 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                 <ArchiveList
                     projectId={project.id}
                     tasks={project.tasks}
+                    files={project.files}
                     members={project.members}
+                    viewerId={userId}
+                    viewerRole={project.role}
                 />
             </div>
         </div>

@@ -1,9 +1,9 @@
 'use client';
 
 import clsx from 'clsx';
-import { Archive, Check, Clock } from 'lucide-react';
+import { Archive, Check, Clock, Paperclip } from 'lucide-react';
 import { startTransition, useState, type ReactNode } from 'react';
-import type { BoardStatus, Task } from '@/app/lib/definitions';
+import type { BoardStatus, ProjectFile, Task } from '@/app/lib/definitions';
 import { moveTask } from '@/app/lib/task.actions';
 import { formatDue } from '@/app/ui/due';
 
@@ -15,12 +15,14 @@ const dots: Record<BoardStatus, string> = {
 
 export function StatusColumn({
     tasks,
+    files = [],
     status,
     projectId,
     onOpen,
     composer,
 }: {
     tasks: Task[];
+    files?: ProjectFile[];
     status: BoardStatus;
     projectId: string;
     onOpen: (taskId: string) => void;
@@ -62,6 +64,9 @@ export function StatusColumn({
                 const due = formatDue(task.due);
                 const checklistDone = task.subtasks.filter(
                     (subtask) => subtask.status === 'done',
+                ).length;
+                const attachments = files.filter(
+                    (file) => file.task_id === task.id,
                 ).length;
                 return (
                     <article
@@ -142,6 +147,17 @@ export function StatusColumn({
                                         <span className="font-mono text-[0.65625rem] text-muted-foreground">
                                             {checklistDone}/
                                             {task.subtasks.length}
+                                        </span>
+                                    )}
+                                    {attachments > 0 && (
+                                        <span className="flex items-center gap-0.5 font-mono text-[0.65625rem] text-muted-foreground">
+                                            <Paperclip className="size-2.5" />
+                                            {attachments}
+                                        </span>
+                                    )}
+                                    {task.assignee_name && (
+                                        <span className="max-w-24 truncate text-[0.65625rem] text-muted-foreground">
+                                            {task.assignee_name}
                                         </span>
                                     )}
                                     <button

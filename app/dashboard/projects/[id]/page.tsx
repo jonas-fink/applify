@@ -25,7 +25,14 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                 inviteExpiresAt={invite?.expiresAt ?? null}
                 section="board"
             />
-            <Board projectId={project.id} tasks={project.tasks} />
+            <Board
+                projectId={project.id}
+                tasks={project.tasks}
+                files={project.files}
+                members={project.members}
+                viewerId={userId}
+                viewerRole={project.role}
+            />
         </div>
     );
 }

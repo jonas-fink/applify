@@ -32,9 +32,24 @@ export type Task = {
     description: string | null;
     status: Status;
     due: string | null;
+    assignee_id: string | null;
+    assignee_name: string | null;
     created_at: string;
     updated_at: string;
     subtasks: SubTask[];
+};
+
+export type ProjectFile = {
+    id: string;
+    project_id: string;
+    task_id: string | null;
+    uploaded_by: string;
+    uploaded_by_name: string;
+    filename: string;
+    content_type: string;
+    size_bytes: number;
+    created_at: string;
+    task_title: string | null;
 };
 
 export type Project = {
@@ -49,4 +64,5 @@ export type Project = {
     role: MemberRole;
     members: Member[];
     tasks: Task[];
+    files: ProjectFile[];
 };

@@ -1,0 +1,9 @@
+services:
+  applify:
+    build: .
+    image: applify:local
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - /opt/applify/.env
+    restart: unless-stopped

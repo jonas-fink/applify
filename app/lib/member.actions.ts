@@ -46,10 +46,17 @@ export const removeMember = async (
         }
     }
 
-    const result = await sql`
-        DELETE FROM project_members
-        WHERE project_id = ${projectId} AND user_id = ${memberId}
-    `;
+    const result = await sql.begin(async (tx) => {
+        await tx`
+            UPDATE tasks
+            SET assignee_id = NULL, updated_at = now()
+            WHERE project_id = ${projectId} AND assignee_id = ${memberId}
+        `;
+        return await tx`
+            DELETE FROM project_members
+            WHERE project_id = ${projectId} AND user_id = ${memberId}
+        `;
+    });
     if (result.count === 0) {
         return { message: 'That person is not on this project.' };
     }

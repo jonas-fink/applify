@@ -31,7 +31,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                     <h2 className="text-lg font-semibold tracking-tight">Members</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {isOwner
-                            ? 'Removing someone takes away their access to the board, archive, and summary. Their tasks stay on the project.'
+                            ? 'Removing someone takes away their access to the board, files, archive, and summary. Their tasks and uploads stay on the project. Tasks assigned to them become unassigned.'
                             : 'Everyone on this project. Only the owner can remove people or create invite links.'}
                     </p>
                 </div>

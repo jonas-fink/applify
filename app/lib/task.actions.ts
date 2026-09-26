@@ -3,7 +3,7 @@
 import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { sql } from './data';
+import { isUuid, sql } from './data';
 import { CreateTask, UpdateTask, type ProjectState } from './schemas';
 import type { Status } from './definitions';
 
@@ -84,11 +84,31 @@ export const updateTask = async (
     }
 
     const { title, description, status, due } = validateFields.data;
+    const rawAssignee = formData.get('assignee');
+    const assigneeId =
+        rawAssignee == null || rawAssignee === ''
+            ? null
+            : typeof rawAssignee === 'string' && isUuid(rawAssignee)
+              ? rawAssignee
+              : undefined;
+    if (assigneeId === undefined) {
+        return { message: 'Assignee must be someone on this project.' };
+    }
 
     try {
+        if (assigneeId) {
+            const [member] = await sql`
+                SELECT 1 FROM project_members
+                WHERE project_id = ${projectId} AND user_id = ${assigneeId}
+            `;
+            if (!member) {
+                return { message: 'Assignee must be someone on this project.' };
+            }
+        }
+
         const result = await sql`
             UPDATE tasks t
-            SET title = ${title}, description = ${description ?? null}, status = ${status}, due = ${due ?? null}, updated_at = now()
+            SET title = ${title}, description = ${description ?? null}, status = ${status}, due = ${due ?? null}, assignee_id = ${assigneeId}, updated_at = now()
             FROM project_members m
             WHERE t.id = ${taskId}
               AND t.project_id = ${projectId}

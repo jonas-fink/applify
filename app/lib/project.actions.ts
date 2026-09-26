@@ -4,8 +4,9 @@ import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { sql } from './data';
+import { isUuid, sql } from './data';
 import { CreateProject, UpdateProject, type ProjectState } from './schemas';
+import { deleteProjectObjects } from './storage';
 
 export const createProject = async (
     _prevState: ProjectState,
@@ -120,7 +121,35 @@ export const deleteProject = async (
         return { message: 'You have to be logged in to delete a project' };
     }
 
+    if (!isUuid(id)) {
+        return { message: 'Project not found or you do not have access to it' };
+    }
+
     try {
+        const [access] = await sql`
+            SELECT 1 FROM project_members
+            WHERE project_id = ${id} AND user_id = ${userId} AND role = 'owner'
+        `;
+        if (!access) {
+            return {
+                message: 'Project not found or you do not have access to it',
+            };
+        }
+
+        const [{ count }] = await sql<{ count: number }[]>`
+            SELECT count(*)::int AS count
+            FROM project_files
+            WHERE project_id = ${id}
+        `;
+        if (count > 0) {
+            try {
+                await deleteProjectObjects(id);
+            } catch (error) {
+                console.error(error);
+                return { message: 'Could not delete project files from storage.' };
+            }
+        }
+
         const result = await sql`
             DELETE FROM projects AS p
             USING project_members m
