@@ -6,7 +6,7 @@ import { joinProject } from '@/app/lib/join-project';
 import { auth } from '@/auth';
 
 export const metadata = {
-    title: 'Join a project',
+    title: { absolute: 'Join a project · Amplify' },
 };
 
 function InviteCard({

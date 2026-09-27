@@ -21,7 +21,7 @@ export function AuthShell({
                         <Check className="size-3.5 text-primary-foreground" strokeWidth={3} />
                     </span>
                     <span className="text-base font-semibold tracking-tight">
-                        Applify
+                        Amplify
                     </span>
                 </Link>
 

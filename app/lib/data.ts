@@ -2,7 +2,14 @@ import postgres from 'postgres';
 import type { Project } from './definitions';
 import { hashInviteToken } from './invite-token';
 
-export const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+// Transaction pooler (port 6543) drops prepared statements between queries.
+const globalForSql = globalThis as unknown as { sql?: ReturnType<typeof postgres> };
+
+export const sql =
+    globalForSql.sql ??
+    postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
+
+if (process.env.NODE_ENV !== 'production') globalForSql.sql = sql;
 
 export const isUuid = (value: string) =>
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
@@ -13,7 +20,7 @@ const selectProjects = async (
     userId: string,
     where: ReturnType<typeof sql>,
 ) => {
-    const [{ projects }] = await sql<{ projects: Project[] }[]>`
+    const [row] = await sql<{ projects: Project[] }[]>`
         SELECT COALESCE(json_agg(project ORDER BY project.created_at DESC), '[]') AS projects FROM (
             SELECT
                 p.id,
@@ -74,7 +81,7 @@ const selectProjects = async (
               ON viewer.project_id = p.id AND viewer.user_id = ${userId}
             WHERE ${where}
         ) project`;
-    return projects;
+    return row?.projects ?? [];
 };
 
 export const fetchProjects = (userId: string) =>
@@ -99,8 +106,10 @@ export const fetchActiveInvite = async (projectId: string, userId: string) => {
         ORDER BY i.created_at DESC
         LIMIT 1
     `;
-    if (!row) return null;
-    return { expiresAt: new Date(row.expires_at).toISOString() };
+    if (!row?.expires_at) return null;
+    const expiresAt = new Date(row.expires_at);
+    if (Number.isNaN(expiresAt.getTime())) return null;
+    return { expiresAt: expiresAt.toISOString() };
 };
 
 export const fetchInvitePreview = async (token: string) => {

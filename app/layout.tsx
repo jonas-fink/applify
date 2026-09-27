@@ -19,8 +19,8 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
     title: {
-        default: 'Applify',
-        template: '%s · Applify',
+        default: 'Amplify',
+        template: '%s · Amplify',
     },
     description: 'Shared project boards for teams.',
 };

@@ -13,6 +13,8 @@ import { StatusColumn } from './statusColumn';
 import { TaskPanel } from './taskPanel';
 
 const STATUSES: BoardStatus[] = ['open', 'in progress', 'done'];
+const ALL = 'all';
+const UNASSIGNED = 'unassigned';
 
 export function Board({
     projectId,
@@ -30,18 +32,55 @@ export function Board({
     viewerRole: MemberRole;
 }) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
+    const [assigneeFilter, setAssigneeFilter] = useState(ALL);
     const boardTasks = tasks.filter((task) => task.status !== 'archived');
-    const selected = boardTasks.find((task) => task.id === selectedId) ?? null;
+    const visibleTasks = boardTasks.filter((task) => {
+        if (assigneeFilter === ALL) return true;
+        if (assigneeFilter === UNASSIGNED) return task.assignee_id === null;
+        return task.assignee_id === assigneeFilter;
+    });
+    if (
+        selectedId &&
+        !visibleTasks.some((task) => task.id === selectedId)
+    ) {
+        setSelectedId(null);
+    }
+    const selected =
+        visibleTasks.find((task) => task.id === selectedId) ?? null;
 
     return (
         <>
+            <div className="flex items-center gap-2 px-4 pt-4 sm:px-6">
+                <label
+                    htmlFor="assignee-filter"
+                    className="text-[0.78125rem] font-semibold text-muted-foreground"
+                >
+                    Assignee
+                </label>
+                <select
+                    id="assignee-filter"
+                    value={assigneeFilter}
+                    onChange={(event) => setAssigneeFilter(event.target.value)}
+                    className="h-8 rounded-lg border border-border bg-card px-2.5 text-sm outline-none transition-colors focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20"
+                >
+                    <option value={ALL}>All</option>
+                    <option value={UNASSIGNED}>Unassigned</option>
+                    {members.map((member) => (
+                        <option key={member.id} value={member.id}>
+                            {member.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
             <div className="flex w-full min-w-0 items-start gap-3.5 overflow-x-auto px-4 py-4 sm:px-6 sm:py-5">
                 {STATUSES.map((status) => (
                     <StatusColumn
                         key={status}
                         status={status}
                         projectId={projectId}
-                        tasks={boardTasks.filter((task) => task.status === status)}
+                        tasks={visibleTasks.filter(
+                            (task) => task.status === status,
+                        )}
                         files={files}
                         onOpen={setSelectedId}
                         composer={

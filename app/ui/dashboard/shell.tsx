@@ -104,7 +104,7 @@ export function DashboardShell({
                         <Menu className="size-4.5" />
                     </button>
                     <span className="text-[0.9375rem] font-semibold tracking-tight">
-                        Applify
+                        Amplify
                     </span>
                 </div>
                 <main

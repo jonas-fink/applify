@@ -32,7 +32,7 @@ const Nav = ({ projects }: { projects: Project[] }) => {
                     />
                 </span>
                 <span className="text-[0.9375rem] font-semibold tracking-tight">
-                    Applify
+                    Amplify
                 </span>
             </Link>
 
