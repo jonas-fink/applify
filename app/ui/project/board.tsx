@@ -72,7 +72,7 @@ export function Board({
                     ))}
                 </select>
             </div>
-            <div className="flex w-full min-w-0 items-start gap-3.5 overflow-x-auto px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex w-full min-w-0 snap-x snap-mandatory scroll-px-4 items-start gap-4 overflow-x-auto px-4 py-4 sm:scroll-px-6 sm:px-6 sm:py-5 md:snap-none md:scroll-px-0 md:gap-3.5">
                 {STATUSES.map((status) => (
                     <StatusColumn
                         key={status}

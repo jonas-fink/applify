@@ -51,8 +51,8 @@ export function ProjectList({
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative w-full max-w-68">
+            <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+                <div className="relative w-full md:max-w-68">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-3.75 -translate-y-1/2 text-muted-foreground" />
                     <input
                         type="search"

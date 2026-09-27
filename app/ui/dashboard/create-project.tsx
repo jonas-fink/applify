@@ -11,11 +11,12 @@ export function CreateProject() {
     const [state, formAction, pending] = useActionState(createProject, {});
 
     return (
-        <div className="relative">
+        <div className="relative w-full md:w-auto">
             <Button
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
+                className="w-full md:w-auto"
             >
                 <Plus className="size-4" />
                 New project
@@ -26,7 +27,7 @@ export function CreateProject() {
                 // repaints the list behind it. Close it on success if that nags.
                 <form
                     action={formAction}
-                    className="absolute top-11 left-0 z-30 flex w-84 max-w-[calc(100vw-3rem)] flex-col gap-3 rounded-xl border border-border bg-popover p-4 shadow-xl"
+                    className="absolute top-11 right-0 left-0 z-30 flex w-full flex-col gap-3 rounded-xl border border-border bg-popover p-4 shadow-xl md:right-auto md:w-84 md:max-w-[calc(100vw-3rem)]"
                 >
                     <div className="flex items-center justify-between">
                         <h2 className="text-sm font-semibold">New project</h2>

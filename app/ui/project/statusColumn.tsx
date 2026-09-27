@@ -45,14 +45,14 @@ export function StatusColumn({
                     startTransition(() => moveTask(projectId, taskId, status));
                 }
             }}
-            className="flex min-w-68 flex-1 flex-col gap-2.5"
+            className="flex min-w-68 flex-1 flex-col gap-2.5 max-md:w-full max-md:min-w-0 max-md:shrink-0 max-md:grow-0 max-md:basis-full max-md:snap-start max-md:gap-3"
         >
             <div className="flex items-center gap-2 px-1 pb-0.5">
                 <span className={`size-1.75 rounded-full ${dots[status]}`} />
-                <h2 className="text-[0.78125rem] font-semibold capitalize">
+                <h2 className="text-sm font-semibold capitalize md:text-[0.78125rem]">
                     {status}
                 </h2>
-                <span className="font-mono text-[0.71875rem] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground md:text-[0.71875rem]">
                     {tasks.length}
                 </span>
             </div>
@@ -78,7 +78,7 @@ export function StatusColumn({
                         }}
                         onClick={() => onOpen(task.id)}
                         className={clsx(
-                            'group cursor-grab rounded-xl border p-3 transition-colors select-none active:cursor-grabbing',
+                            'group cursor-grab rounded-xl border p-4 transition-colors select-none active:cursor-grabbing md:p-3',
                             done
                                 ? 'border-sidebar-border bg-card/60'
                                 : 'border-border bg-card hover:border-primary/50',
@@ -105,21 +105,21 @@ export function StatusColumn({
                                     );
                                 }}
                                 className={clsx(
-                                    'mt-px flex size-3.75 shrink-0 items-center justify-center rounded-sm border-[1.5px]',
+                                    'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm border-[1.5px] md:mt-px md:size-3.75',
                                     done
                                         ? 'border-status-done bg-status-done text-background'
                                         : 'border-muted-foreground',
                                 )}
                             >
                                 {done && (
-                                    <Check className="size-2.5" strokeWidth={3.5} />
+                                    <Check className="size-3 md:size-2.5" strokeWidth={3.5} />
                                 )}
                             </button>
 
                             <div className="min-w-0 flex-1">
                                 <p
                                     className={clsx(
-                                        'text-[0.84375rem] leading-snug font-medium',
+                                        'text-base leading-snug font-medium md:text-[0.84375rem]',
                                         done &&
                                             'text-muted-foreground line-through',
                                     )}
@@ -127,36 +127,36 @@ export function StatusColumn({
                                     {task.title}
                                 </p>
                                 {task.description && !done && (
-                                    <p className="mt-1.25 line-clamp-2 text-[0.78125rem] leading-snug text-muted-foreground">
+                                    <p className="mt-1.5 line-clamp-3 text-sm leading-snug text-muted-foreground md:mt-1.25 md:line-clamp-2 md:text-[0.78125rem]">
                                         {task.description}
                                     </p>
                                 )}
                                 <div className="mt-2.5 flex items-center gap-2">
                                     {due &&
                                         (due.overdue && !done ? (
-                                            <span className="flex h-4.75 items-center gap-1 rounded-md bg-destructive/12 px-1.5 font-mono text-[0.65625rem] text-destructive">
-                                                <Clock className="size-2.5" />
+                                            <span className="flex h-6 items-center gap-1 rounded-md bg-destructive/12 px-1.75 font-mono text-xs text-destructive md:h-4.75 md:px-1.5 md:text-[0.65625rem]">
+                                                <Clock className="size-3 md:size-2.5" />
                                                 {due.label}
                                             </span>
                                         ) : (
-                                            <span className="font-mono text-[0.65625rem] text-muted-foreground">
+                                            <span className="font-mono text-xs text-muted-foreground md:text-[0.65625rem]">
                                                 {due.label}
                                             </span>
                                         ))}
                                     {task.subtasks.length > 0 && (
-                                        <span className="font-mono text-[0.65625rem] text-muted-foreground">
+                                        <span className="font-mono text-xs text-muted-foreground md:text-[0.65625rem]">
                                             {checklistDone}/
                                             {task.subtasks.length}
                                         </span>
                                     )}
                                     {attachments > 0 && (
-                                        <span className="flex items-center gap-0.5 font-mono text-[0.65625rem] text-muted-foreground">
-                                            <Paperclip className="size-2.5" />
+                                        <span className="flex items-center gap-0.5 font-mono text-xs text-muted-foreground md:text-[0.65625rem]">
+                                            <Paperclip className="size-3 md:size-2.5" />
                                             {attachments}
                                         </span>
                                     )}
                                     {task.assignee_name && (
-                                        <span className="max-w-24 truncate text-[0.65625rem] text-muted-foreground">
+                                        <span className="max-w-40 truncate text-xs text-muted-foreground md:max-w-24 md:text-[0.65625rem]">
                                             {task.assignee_name}
                                         </span>
                                     )}
@@ -164,7 +164,7 @@ export function StatusColumn({
                                         type="button"
                                         draggable={false}
                                         aria-label={`Archive “${task.title}”`}
-                                        className="ml-auto flex size-5 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100"
+                                        className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground md:size-5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-visible:opacity-100"
                                         onMouseDown={(event) =>
                                             event.stopPropagation()
                                         }
