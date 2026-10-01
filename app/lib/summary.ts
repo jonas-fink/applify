@@ -154,13 +154,23 @@ export const buildTaskSummary = (
     };
 };
 
-const clip = (value: string | null, max = 280) => {
-    if (!value) return value;
-    return value.length > max ? `${value.slice(0, max)}…` : value;
-};
+const describeTask = (task: Task, overdueIds: Set<string>) => ({
+    title: task.title,
+    description: task.description,
+    status: task.status,
+    due: dateOnly(task.due),
+    assignee: task.assignee_name,
+    overdue: overdueIds.has(task.id),
+    subtasks: (task.subtasks ?? []).map((subtask) => ({
+        title: subtask.title,
+        description: subtask.description,
+        status: subtask.status,
+    })),
+});
 
 export const narrateSummary = async (
-    projectTitle: string,
+    project: { title: string; description: string | null },
+    tasks: Task[],
     summary: TaskSummary,
 ): Promise<string> => {
     const key = process.env.GEMINI_API_KEY;
@@ -169,24 +179,16 @@ export const narrateSummary = async (
     }
 
     const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+    const overdueIds = new Set(
+        summary.summary.overdueOpen.map((task) => task.id),
+    );
+    const described = tasks.map((task) => describeTask(task, overdueIds));
     const promptPayload = {
-        ...summary,
-        done: {
-            completed: summary.done.completed.map((task) => ({
-                ...task,
-                description: clip(task.description),
-            })),
-            archived: summary.done.archived.map((task) => ({
-                ...task,
-                description: clip(task.description),
-            })),
-        },
-        needsDoing: {
-            tasks: summary.needsDoing.tasks.map((task) => ({
-                ...task,
-                description: clip(task.description),
-            })),
-        },
+        projectDescription: project.description,
+        done: described.filter((task) => task.status === 'done'),
+        archived: described.filter((task) => task.status === 'archived'),
+        inProgress: described.filter((task) => task.status === 'in progress'),
+        open: described.filter((task) => task.status === 'open'),
     };
 
     const response = await fetch(
@@ -197,17 +199,20 @@ export const narrateSummary = async (
                 'Content-Type': 'application/json',
                 'x-goog-api-key': key,
             },
-            signal: AbortSignal.timeout(20_000),
+            signal: AbortSignal.timeout(45_000),
             body: JSON.stringify({
                 contents: [
                     {
                         parts: [
                             {
                                 text: [
-                                    `Summarize the project "${projectTitle}" for its members in 3 short sentences.`,
-                                    'Cover what is done (including archived work), what is in progress, and what still needs doing.',
-                                    'Mention overdue open tasks when the JSON lists any.',
-                                    'Use only the JSON. Do not invent tasks, people, or dates.',
+                                    `Write a briefing for members of the project "${project.title}".`,
+                                    'The JSON is every task retrieved for this project, including full descriptions, assignees, and subtasks.',
+                                    'Cover every task. Do not skip any, and do not invent tasks, people, dates, or outcomes.',
+                                    'Say what the work is about, using the descriptions and subtasks. Titles and status counts are not enough.',
+                                    'Write in plain prose with these sections, separated by a blank line: Done, Archived, In progress, Still to do, Overdue.',
+                                    'If a section has no tasks, say so in one sentence.',
+                                    'A member who has not opened the board should understand the work from this briefing.',
                                     JSON.stringify(promptPayload),
                                 ].join('\n'),
                             },
@@ -215,8 +220,10 @@ export const narrateSummary = async (
                     },
                 ],
                 generationConfig: {
-                    temperature: 0.2,
-                    maxOutputTokens: 400,
+                    maxOutputTokens: 8192,
+                    thinkingConfig: {
+                        thinkingLevel: 'low',
+                    },
                 },
             }),
         },
@@ -235,12 +242,21 @@ export const narrateSummary = async (
     }
 
     const data = (await response.json()) as {
-        candidates?: { content?: { parts?: { text?: string }[] } }[];
+        candidates?: {
+            finishReason?: string;
+            content?: { parts?: { text?: string; thought?: boolean }[] };
+        }[];
     };
-    const narrative = data.candidates?.[0]?.content?.parts
-        ?.map((part) => part.text ?? '')
+    const candidate = data.candidates?.[0];
+    const narrative = candidate?.content?.parts
+        ?.filter((part) => part.thought !== true)
+        .map((part) => part.text ?? '')
         .join('')
         .trim();
+
+    if (candidate?.finishReason === 'MAX_TOKENS') {
+        throw new Error('The summary was cut off before it finished.');
+    }
 
     if (!narrative) {
         throw new Error('Gemini returned an empty summary.');

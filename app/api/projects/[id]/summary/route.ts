@@ -23,7 +23,11 @@ export async function GET(
     let narrativeError: string | null = null;
 
     try {
-        narrative = await narrateSummary(project.title, summary);
+        narrative = await narrateSummary(
+            { title: project.title, description: project.description },
+            project.tasks,
+            summary,
+        );
     } catch (error) {
         narrativeError =
             error instanceof Error
