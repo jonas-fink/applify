@@ -24,11 +24,20 @@ export type OAuthClient = {
     redirectUris: string[];
 };
 
+// Hosts whose client metadata documents we trust, with the name grants get.
+const clientHosts: Record<string, string> = {
+    'chatgpt.com': 'ChatGPT',
+    'claude.ai': 'Claude',
+};
+
+const clientLabel = (clientId: string) =>
+    clientHosts[new URL(clientId).hostname] ?? 'Agent';
+
 const allowedClientUrl = (value: string) => {
     if (value.length > 300) return null;
     try {
         const url = new URL(value);
-        if (url.protocol !== 'https:' || url.hostname !== 'chatgpt.com') {
+        if (url.protocol !== 'https:' || !Object.hasOwn(clientHosts, url.hostname)) {
             return null;
         }
         return url;
@@ -65,7 +74,7 @@ export const loadOAuthClient = async (
         name:
             typeof document.client_name === 'string'
                 ? document.client_name.slice(0, 80)
-                : 'ChatGPT',
+                : clientLabel(clientId),
         redirectUris,
     };
 };
@@ -82,13 +91,13 @@ export const readOAuthRequest = (
     const resource = params.get('resource');
 
     if (responseType !== 'code') {
-        return { error: 'ChatGPT must use the authorization code flow.' };
+        return { error: 'The client must use the authorization code flow.' };
     }
     if (method !== 'S256' || codeChallenge.length < 43 || codeChallenge.length > 128) {
-        return { error: 'ChatGPT must send a PKCE S256 code challenge.' };
+        return { error: 'The client must send a PKCE S256 code challenge.' };
     }
     if (!allowedClientUrl(clientId) || !allowedClientUrl(redirectUri)) {
-        return { error: 'This sign-in only accepts ChatGPT as the client.' };
+        return { error: 'This sign-in only accepts ChatGPT or Claude as the client.' };
     }
     if (state && state.length > 512) return { error: 'State is too long.' };
     if (resource && resource.length > 300) return { error: 'Resource is too long.' };
@@ -121,9 +130,14 @@ const matches = (left: string, right: string) => {
     return a.length === b.length && timingSafeEqual(a, b);
 };
 
-const grantName = async (tx: postgres.TransactionSql, userId: string) => {
+const grantName = async (
+    tx: postgres.TransactionSql,
+    userId: string,
+    clientId: string,
+) => {
+    const label = clientLabel(clientId);
     for (let index = 1; index <= agentKeyLimit; index += 1) {
-        const name = index === 1 ? 'ChatGPT' : `ChatGPT ${index}`;
+        const name = index === 1 ? label : `${label} ${index}`;
         const [row] = await tx`
             SELECT 1 FROM api_keys WHERE user_id = ${userId} AND name = ${name}
         `;
@@ -230,7 +244,7 @@ export const exchangeAuthorizationCode = async (body: URLSearchParams) => {
         if ((await countAgentKeys(row.user_id)) >= agentKeyLimit) {
             return { error: 'access_denied' as const };
         }
-        const name = await grantName(tx, row.user_id);
+        const name = await grantName(tx, row.user_id, row.client_id);
         if (!name) return { error: 'access_denied' as const };
         return issuePair(
             tx,
@@ -269,7 +283,7 @@ export const exchangeRefreshToken = async (body: URLSearchParams) => {
         if (row.access_key_id) {
             await tx`DELETE FROM api_keys WHERE id = ${row.access_key_id}`;
         }
-        const name = await grantName(tx, row.user_id);
+        const name = await grantName(tx, row.user_id, row.client_id);
         if (!name) return { error: 'access_denied' as const };
         return issuePair(tx, row.user_id, name, row.client_id, row.resource, row.scope);
     });

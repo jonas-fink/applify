@@ -25,7 +25,7 @@ export default function Login() {
                 {callbackUrl.startsWith('/invite/')
                     ? 'Sign in to join the project you were invited to.'
                     : callbackUrl.startsWith('/oauth/')
-                      ? 'Sign in to connect ChatGPT to your boards.'
+                      ? 'Sign in to connect an agent to your boards.'
                       : 'Welcome back to your boards.'}
             </p>
 
