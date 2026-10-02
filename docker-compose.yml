@@ -7,3 +7,23 @@ services:
     env_file:
       - /opt/applify/.env
     restart: unless-stopped
+
+  # Own tailnet machine, so Funnel serves the app on 443 at amplify.<tailnet>.ts.net.
+  tailscale:
+    image: tailscale/tailscale:latest
+    hostname: amplify
+    env_file:
+      - /opt/applify/tailscale.env
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_USERSPACE: "true"
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./tailscale:/config:ro
+    depends_on:
+      - applify
+    restart: unless-stopped
+
+volumes:
+  tailscale-state:
