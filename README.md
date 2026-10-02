@@ -57,6 +57,8 @@ tailscale funnel --bg --https=10000 http://127.0.0.1:3000
 
 Later pushes only replace the container behind that port. Apply `db/schema.sql` yourself in the Supabase SQL editor when it changes. The container does not run it.
 
+Agent keys live in `api_keys`. Apply `db/schema.sql` when that table, or the OAuth tables, are added. A signed-in user creates a key at `/dashboard/agents`. Claude and Cursor call `POST /api/mcp` with `Authorization: Bearer apl_...`. ChatGPT does not accept that key. On a paid plan it connects to the public `https` URL of `/api/mcp` with OAuth, and the sign-in grants a token for the same tools. The key or grant acts as that user and can list boards and create tasks or subtasks on projects they belong to. ChatGPT cannot reach `localhost`.
+
 The R2 bucket stays private. Its CORS policy should allow `PUT` and `GET` from `https://jonasdev.tail2593e2.ts.net:10000` only. Uploads and downloads use short-lived presigned URLs, so the file bytes do not pass through Funnel.
 
 ### Supabase before launch
@@ -71,6 +73,9 @@ ALTER TABLE subtasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE project_members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE project_invites ENABLE ROW LEVEL SECURITY;
 ALTER TABLE project_files ENABLE ROW LEVEL SECURITY;
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oauth_codes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oauth_refresh_tokens ENABLE ROW LEVEL SECURITY;
 ```
 
 Add no policies for `anon` or `authenticated`. Do not `FORCE ROW LEVEL SECURITY`. If nothing else uses the Data API, disable it in the project settings. The app does not need it.

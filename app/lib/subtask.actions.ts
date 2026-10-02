@@ -4,6 +4,7 @@ import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { sql } from './data';
+import { insertSubtask, patchSubtask } from './task-writes';
 import { CreateSubTask, UpdateSubTask, type ProjectState } from './schemas';
 import type { BoardStatus } from './definitions';
 
@@ -37,16 +38,12 @@ export const createSubTask = async (
     const { title, description, status } = validateFields.data;
 
     try {
-        const result = await sql`
-            INSERT INTO subtasks (task_id, title, description, status)
-            SELECT t.id, ${title}, ${description ?? null}, ${status}
-            FROM tasks t
-            JOIN project_members m ON m.project_id = t.project_id
-            WHERE t.id = ${taskId}
-              AND t.project_id = ${projectId}
-              AND m.user_id = ${userId}
-        `;
-        if (result.count === 0) {
+        const created = await insertSubtask(userId, projectId, taskId, {
+            title,
+            description,
+            status,
+        });
+        if (!created) {
             return {
                 message: 'Task not found or you do not have access to it',
             };
@@ -88,17 +85,12 @@ export const updateSubTask = async (
     const { title, description, status } = validateFields.data;
 
     try {
-        const result = await sql`
-            UPDATE subtasks s
-            SET title = ${title}, description = ${description ?? null}, status = ${status}
-            FROM tasks t
-            JOIN project_members m ON m.project_id = t.project_id
-            WHERE s.id = ${subTaskId}
-              AND s.task_id = t.id
-              AND t.project_id = ${projectId}
-              AND m.user_id = ${userId}
-        `;
-        if (result.count === 0) {
+        const patched = await patchSubtask(userId, projectId, subTaskId, {
+            title,
+            description: description ?? null,
+            status,
+        });
+        if (!patched) {
             return {
                 message: 'Subtask not found or you do not have access to it',
             };

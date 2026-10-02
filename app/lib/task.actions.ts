@@ -4,6 +4,7 @@ import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { isUuid, sql } from './data';
+import { insertTasks, patchTask } from './task-writes';
 import { CreateTask, UpdateTask, type ProjectState } from './schemas';
 import type { Status } from './definitions';
 
@@ -37,14 +38,10 @@ export const createTask = async (
     const { title, description, status, due } = validateFields.data;
 
     try {
-        const result = await sql`
-            INSERT INTO tasks (project_id, title, description, status, due)
-            SELECT p.id, ${title}, ${description ?? null}, ${status}, ${due ?? null}
-            FROM projects p
-            JOIN project_members m ON m.project_id = p.id
-            WHERE p.id = ${projectId} AND m.user_id = ${userId}
-        `;
-        if (result.count === 0) {
+        const created = await insertTasks(userId, projectId, [
+            { title, description, status, due },
+        ]);
+        if (!created) {
             return {
                 message: 'Project not found or you do not have access to it',
             };
@@ -96,27 +93,17 @@ export const updateTask = async (
     }
 
     try {
-        if (assigneeId) {
-            const [member] = await sql`
-                SELECT 1 FROM project_members
-                WHERE project_id = ${projectId} AND user_id = ${assigneeId}
-            `;
-            if (!member) {
-                return { message: 'Assignee must be someone on this project.' };
-            }
+        const patched = await patchTask(userId, projectId, taskId, {
+            title,
+            description: description ?? null,
+            status,
+            due: due ?? null,
+            assigneeId,
+        });
+        if (patched === 'assignee') {
+            return { message: 'Assignee must be someone on this project.' };
         }
-
-        const result = await sql`
-            UPDATE tasks t
-            SET title = ${title}, description = ${description ?? null}, status = ${status}, due = ${due ?? null}, assignee_id = ${assigneeId}, updated_at = now()
-            FROM project_members m
-            WHERE t.id = ${taskId}
-              AND t.project_id = ${projectId}
-              AND m.project_id = t.project_id
-              AND m.user_id = ${userId}
-        `;
-
-        if (result.count === 0) {
+        if (patched === 'not-found') {
             return {
                 message: 'Task not found or you do not have access to it',
             };

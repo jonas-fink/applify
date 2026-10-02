@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
-import { Check, LayoutGrid, LogOut, Plus } from 'lucide-react';
+import { Bot, Check, LayoutGrid, LogOut, Plus } from 'lucide-react';
 import type { Project } from '@/app/lib/definitions';
 import { signOutAction } from '@/app/lib/actions';
 import { formatDue } from '@/app/ui/due';
@@ -116,6 +116,24 @@ const Nav = ({ projects }: { projects: Project[] }) => {
                     </p>
                 )}
             </div>
+
+            <Link
+                href="/dashboard/agents"
+                className={clsx(
+                    'mt-2 flex h-8.5 items-center gap-2.5 rounded-lg px-2.5 text-[0.84375rem] font-medium transition-colors',
+                    pathname === '/dashboard/agents'
+                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
+                )}
+            >
+                <Bot
+                    className={clsx(
+                        'size-3.75',
+                        pathname === '/dashboard/agents' && 'text-primary',
+                    )}
+                />
+                Agents
+            </Link>
 
             <form
                 action={signOutAction}

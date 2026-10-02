@@ -24,7 +24,9 @@ export default function Login() {
             <p className="mt-2 text-sm text-muted-foreground">
                 {callbackUrl.startsWith('/invite/')
                     ? 'Sign in to join the project you were invited to.'
-                    : 'Welcome back to your boards.'}
+                    : callbackUrl.startsWith('/oauth/')
+                      ? 'Sign in to connect ChatGPT to your boards.'
+                      : 'Welcome back to your boards.'}
             </p>
 
             <div className="mt-8 flex flex-col gap-4.5">

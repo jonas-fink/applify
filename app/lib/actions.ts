@@ -9,6 +9,7 @@ export const authenticate = async (
     formData: FormData,
 ) => {
     try {
+        formData.set('redirectTo', safeRedirect(formData.get('redirectTo')));
         await signIn('credentials', formData);
     } catch (error) {
         if (error instanceof AuthError) {
@@ -24,16 +25,13 @@ export const authenticate = async (
 };
 
 const safeRedirect = (value: FormDataEntryValue | null) => {
-    if (
-        typeof value === 'string' &&
-        value.startsWith('/') &&
-        !value.startsWith('//') &&
-        !value.includes('\\') &&
-        !value.includes('://')
-    ) {
-        return value;
+    if (typeof value !== 'string') return '/dashboard';
+    if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+        return '/dashboard';
     }
-    return '/dashboard';
+    const path = value.split('?')[0];
+    if (path.includes('://')) return '/dashboard';
+    return value;
 };
 
 export const signOutAction = async () => {
