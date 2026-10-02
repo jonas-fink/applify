@@ -12,7 +12,7 @@ import {
 import { approveOAuth, denyOAuth } from '@/app/lib/oauth.actions';
 
 export const metadata = {
-    title: 'Connect ChatGPT',
+    title: 'Connect an agent',
 };
 
 export default async function Page({
@@ -32,7 +32,7 @@ export default async function Page({
     const client = await loadOAuthClient(parsed.request.clientId).catch(() => null);
     if (!client || !clientAllowsRedirect(client, parsed.request)) {
         return (
-            <OAuthError message="ChatGPT did not present a client Amplify recognizes." />
+            <OAuthError message="The agent did not present a client Amplify recognizes." />
         );
     }
 
@@ -59,10 +59,10 @@ export default async function Page({
                 <>
                     Connect
                     <br />
-                    ChatGPT.
+                    {client.name}.
                 </>
             }
-            lede="ChatGPT will be able to list your boards and create tasks and subtasks, as you."
+            lede={`${client.name} will be able to list your boards and create tasks and subtasks, as you.`}
             aside={
                 <p className="text-sm text-muted-foreground">
                     You can revoke the grant later from Agents.
@@ -106,7 +106,7 @@ function OAuthError({ message }: { message: string }) {
                     connect.
                 </>
             }
-            lede="ChatGPT did not send a sign-in request Amplify can accept."
+            lede="The agent did not send a sign-in request Amplify can accept."
             aside={<p className="text-sm text-muted-foreground">{message}</p>}
         >
             <h1 className="text-[1.75rem] font-semibold tracking-tight">
