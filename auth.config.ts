@@ -9,6 +9,10 @@ export const authConfig = {
             const isLoggedIn = !!auth?.user;
             const isOnDashboard = nextUrl.pathname.startsWith('/dashboard');
             const isInvite = nextUrl.pathname.startsWith('/invite');
+            const isOAuth =
+                nextUrl.pathname.startsWith('/oauth') ||
+                nextUrl.pathname.startsWith('/.well-known');
+            if (isOAuth) return true;
             if (isOnDashboard) {
                 if (isLoggedIn) return true;
                 return false;
