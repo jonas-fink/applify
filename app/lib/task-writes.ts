@@ -1,4 +1,4 @@
-import type { BoardStatus, Status } from './definitions';
+import type { BoardStatus, Priority, Status } from './definitions';
 import { isUuid, sql } from './data';
 
 export type TaskDraft = {
@@ -6,6 +6,7 @@ export type TaskDraft = {
     description?: string;
     status: Status;
     due?: string;
+    priority?: Priority;
     subtasks?: SubtaskDraft[];
 };
 
@@ -43,13 +44,14 @@ export const insertTasks = async (
         const created: CreatedTask[] = [];
         for (const draft of drafts) {
             const [task] = await tx<{ id: string }[]>`
-                INSERT INTO tasks (project_id, title, description, status, due)
+                INSERT INTO tasks (project_id, title, description, status, due, priority)
                 VALUES (
                     ${projectId},
                     ${draft.title},
                     ${draft.description ?? null},
                     ${draft.status},
-                    ${draft.due ?? null}
+                    ${draft.due ?? null},
+                    ${draft.priority ?? null}
                 )
                 RETURNING id
             `;
@@ -78,6 +80,7 @@ export type TaskPatch = {
     description?: string | null;
     status?: Status;
     due?: string | null;
+    priority?: Priority | null;
     assigneeId?: string | null;
 };
 
@@ -87,6 +90,7 @@ export type TaskSnapshot = {
     description: string | null;
     status: Status;
     due: string | null;
+    priority: Priority | null;
     assignee_id: string | null;
     assignee_name: string | null;
 };
@@ -166,6 +170,7 @@ export const patchTask = async (
     const descriptionSet = patch.description !== undefined;
     const statusSet = patch.status !== undefined;
     const dueSet = patch.due !== undefined;
+    const prioritySet = patch.priority !== undefined;
     const assigneeSet = patch.assigneeId !== undefined;
 
     if (assigneeSet && patch.assigneeId) {
@@ -183,6 +188,7 @@ export const patchTask = async (
             description: string | null;
             status: Status;
             due: Date | string | null;
+            priority: Priority | null;
             assignee_id: string | null;
             assignee_name: string | null;
         }[]
@@ -193,6 +199,7 @@ export const patchTask = async (
             description = CASE WHEN ${descriptionSet} THEN ${patch.description ?? null} ELSE t.description END,
             status = CASE WHEN ${statusSet} THEN ${patch.status ?? 'open'} ELSE t.status END,
             due = CASE WHEN ${dueSet} THEN ${patch.due ?? null}::date ELSE t.due END,
+            priority = CASE WHEN ${prioritySet} THEN ${patch.priority ?? null}::char(1) ELSE t.priority END,
             assignee_id = CASE WHEN ${assigneeSet} THEN ${patch.assigneeId ?? null}::uuid ELSE t.assignee_id END,
             updated_at = now()
         FROM project_members m
@@ -206,6 +213,7 @@ export const patchTask = async (
             t.description,
             t.status,
             t.due,
+            t.priority,
             t.assignee_id,
             (SELECT u.name FROM users u WHERE u.id = t.assignee_id) AS assignee_name
     `;

@@ -3,7 +3,13 @@
 import { Check, Trash2, X } from 'lucide-react';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { Button } from '@/app/ui/button';
-import type { Member, MemberRole, ProjectFile, Task } from '@/app/lib/definitions';
+import {
+    PRIORITIES,
+    type Member,
+    type MemberRole,
+    type ProjectFile,
+    type Task,
+} from '@/app/lib/definitions';
 import { ProjectFiles } from './projectFiles';
 import type { ProjectState } from '@/app/lib/schemas';
 import { deleteTask, updateTask } from '@/app/lib/task.actions';
@@ -162,23 +168,42 @@ function EditTaskForm({
                     />
                 </label>
             </div>
-            <label className="block text-sm">
-                <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                    Assignee
-                </span>
-                <select
-                    name="assignee"
-                    defaultValue={task.assignee_id ?? ''}
-                    className={fieldClass}
-                >
-                    <option value="">Unassigned</option>
-                    {members.map((member) => (
-                        <option key={member.id} value={member.id}>
-                            {member.name}
-                        </option>
-                    ))}
-                </select>
-            </label>
+            <div className="grid grid-cols-2 gap-3">
+                <label className="block text-sm">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                        Assignee
+                    </span>
+                    <select
+                        name="assignee"
+                        defaultValue={task.assignee_id ?? ''}
+                        className={fieldClass}
+                    >
+                        <option value="">Unassigned</option>
+                        {members.map((member) => (
+                            <option key={member.id} value={member.id}>
+                                {member.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="block text-sm">
+                    <span className="mb-1.5 block text-[0.6875rem] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                        Priority
+                    </span>
+                    <select
+                        name="priority"
+                        defaultValue={task.priority ?? ''}
+                        className={fieldClass}
+                    >
+                        <option value="">None</option>
+                        {PRIORITIES.map((priority) => (
+                            <option key={priority} value={priority}>
+                                {priority}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+            </div>
             <Button type="submit" disabled={pending}>
                 {pending ? 'Saving…' : 'Save'}
             </Button>

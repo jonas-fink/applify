@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { Sparkles } from 'lucide-react';
 import { Button } from '@/app/ui/button';
 import type { TaskSummary } from '@/app/lib/summary';
 
@@ -47,6 +48,7 @@ export function ProjectSummary({ projectId }: { projectId: string }) {
                     load();
                 }}
             >
+                <Sparkles data-icon="inline-start" />
                 {pending ? 'Summarizing…' : 'Summary'}
             </Button>
             {open && (

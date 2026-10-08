@@ -58,6 +58,7 @@ export const presignDownload = async (
     key: string,
     filename: string,
     contentType: string,
+    disposition: 'inline' | 'attachment' = 'attachment',
 ) => {
     const bucket = store();
     if (!bucket) return null;
@@ -68,7 +69,7 @@ export const presignDownload = async (
             Bucket: bucket.bucket,
             Key: key,
             ResponseContentType: contentType,
-            ResponseContentDisposition: `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+            ResponseContentDisposition: `${disposition}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         }),
         { expiresIn: DOWNLOAD_SECONDS },
     );

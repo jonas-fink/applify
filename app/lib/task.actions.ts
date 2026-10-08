@@ -26,6 +26,7 @@ export const createTask = async (
         description: formData.get('description') ?? undefined,
         status: formData.get('status'),
         due: formData.get('due') ?? undefined,
+        priority: formData.get('priority') ?? undefined,
     });
 
     if (!validateFields.success) {
@@ -35,11 +36,11 @@ export const createTask = async (
         };
     }
 
-    const { title, description, status, due } = validateFields.data;
+    const { title, description, status, due, priority } = validateFields.data;
 
     try {
         const created = await insertTasks(userId, projectId, [
-            { title, description, status, due },
+            { title, description, status, due, priority },
         ]);
         if (!created) {
             return {
@@ -71,6 +72,7 @@ export const updateTask = async (
         description: formData.get('description') ?? undefined,
         status: formData.get('status'),
         due: formData.get('due') ?? undefined,
+        priority: formData.get('priority') ?? undefined,
     });
 
     if (!validateFields.success) {
@@ -80,7 +82,7 @@ export const updateTask = async (
         };
     }
 
-    const { title, description, status, due } = validateFields.data;
+    const { title, description, status, due, priority } = validateFields.data;
     const rawAssignee = formData.get('assignee');
     const assigneeId =
         rawAssignee == null || rawAssignee === ''
@@ -98,6 +100,7 @@ export const updateTask = async (
             description: description ?? null,
             status,
             due: due ?? null,
+            priority: priority ?? null,
             assigneeId,
         });
         if (patched === 'assignee') {

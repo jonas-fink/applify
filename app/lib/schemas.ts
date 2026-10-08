@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PRIORITIES } from './definitions';
 
 export const RegisterSchema = z.object({
     name: z.string().trim().min(1, 'Name is required.'),
@@ -40,6 +41,10 @@ export const TaskSchema = z.object({
     status: z.enum(['open', 'in progress', 'done', 'archived']),
     due: z
         .union([z.literal(''), z.iso.date('Invalid due date.')])
+        .optional()
+        .transform((v) => v || undefined),
+    priority: z
+        .union([z.literal(''), z.enum(PRIORITIES)])
         .optional()
         .transform((v) => v || undefined),
     created_at: z.string(),

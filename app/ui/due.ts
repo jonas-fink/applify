@@ -1,11 +1,17 @@
 // Due dates were rendered red everywhere. Red means overdue, nothing else.
 // ponytail: "today" is the renderer's local day, so a server/client timezone
 // split can disagree by one day. Pass the viewer's timezone in if that matters.
+export function isoInDays(days: number) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function formatDue(due: string | null | undefined) {
     if (!due) return null;
     const iso = String(due).slice(0, 10);
     const today = new Date();
-    const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const todayIso = isoInDays(0);
     const date = new Date(`${iso}T00:00:00`);
     const label = date.toLocaleDateString('en-GB', {
         day: 'numeric',

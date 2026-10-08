@@ -20,6 +20,8 @@ const description = z
     .optional()
     .describe('What the work is, in a sentence or two.');
 
+const priority = z.enum(['A', 'B', 'C', 'D']);
+
 export const subtaskFields = z
     .object({
         title: title.describe('Checklist item, for example "Add the login form".'),
@@ -43,6 +45,9 @@ export const taskFields = z
             .date()
             .optional()
             .describe('Due date as YYYY-MM-DD. Omit when there is no deadline.'),
+        priority: priority
+            .optional()
+            .describe('A is most urgent, D least. Omit for no priority.'),
         subtasks: z
             .array(subtaskFields)
             .max(25)
@@ -93,6 +98,12 @@ export const updateTaskFields = z
             .optional()
             .describe(
                 'Due date as YYYY-MM-DD. Null or an empty string clears it. Omit to leave it.',
+            ),
+        priority: z
+            .union([priority, z.literal(''), z.null()])
+            .optional()
+            .describe(
+                'A (most urgent) to D. Null or an empty string clears it. Omit to leave it.',
             ),
         assignee: z
             .string()

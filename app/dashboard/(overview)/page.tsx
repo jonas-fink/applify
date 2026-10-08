@@ -1,5 +1,6 @@
 import { fetchProjects } from '@/app/lib/data';
 import { CreateProject } from '@/app/ui/dashboard/create-project';
+import { DueSoon } from '@/app/ui/dashboard/due-soon';
 import { ProjectList } from '@/app/ui/dashboard/project-list';
 import { formatDue } from '@/app/ui/due';
 import { auth } from '@/auth';
@@ -66,6 +67,8 @@ export default async function Page() {
                     </div>
                 ))}
             </div>
+
+            <DueSoon projects={projects} />
 
             <ProjectList
                 projects={projects}

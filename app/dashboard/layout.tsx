@@ -9,10 +9,11 @@ export default async function Layout({
     children: React.ReactNode;
 }) {
     const session = await auth();
-    const projects = await fetchProjects(session!.user!.id!);
+    const userId = session!.user!.id!;
+    const projects = await fetchProjects(userId);
 
     return (
-        <DashboardShell nav={<Nav projects={projects} />}>
+        <DashboardShell nav={<Nav projects={projects} userId={userId} />}>
             {children}
         </DashboardShell>
     );

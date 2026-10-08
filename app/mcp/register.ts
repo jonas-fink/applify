@@ -128,7 +128,7 @@ Args:
   - status ('open' | 'in progress' | 'done' | 'archived', optional): Column filter
   - limit, offset, response_format: Same pagination as applify_list_projects
 
-Returns task ids, titles, descriptions, status, due date, assignee id and name, subtasks, and the project members.`,
+Returns task ids, titles, descriptions, status, due date, priority, assignee id and name, subtasks, and the project members.`,
             inputSchema: z
                 .object({
                     project_id: projectIdField,
@@ -191,7 +191,7 @@ Returns task ids, titles, descriptions, status, due date, assignee id and name, 
                                 `  - ${subtask.title} (\`${subtask.id}\`) — ${subtask.status}`,
                         )
                         .join('\n');
-                    return `- ${task.title} (\`${task.id}\`) — ${task.status}${task.due ? `, due ${task.due}` : ''}${task.assignee_name ? `, assigned to ${task.assignee_name} (\`${task.assignee_id}\`)` : ''}${checks ? `\n${checks}` : ''}`;
+                    return `- ${task.title} (\`${task.id}\`) — ${task.status}${task.priority ? `, priority ${task.priority}` : ''}${task.due ? `, due ${task.due}` : ''}${task.assignee_name ? `, assigned to ${task.assignee_name} (\`${task.assignee_id}\`)` : ''}${checks ? `\n${checks}` : ''}`;
                 });
                 const people = members
                     .map(
@@ -227,6 +227,7 @@ Args:
   - description (string, optional)
   - status: open (default), in progress, done, or archived
   - due (string, optional): YYYY-MM-DD
+  - priority ('A' | 'B' | 'C' | 'D', optional): A is most urgent
   - subtasks (array, optional): Up to 25 items, each with title and optional description and status
 
 Returns the new task id and each subtask id.`,
@@ -260,6 +261,7 @@ Returns the new task id and each subtask id.`,
                 description,
                 status,
                 due,
+                priority,
                 subtasks,
                 response_format,
             },
@@ -274,6 +276,7 @@ Returns the new task id and each subtask id.`,
                         description: description || undefined,
                         status,
                         due,
+                        priority,
                         subtasks: subtasks?.map((subtask) => ({
                             title: subtask.title,
                             description: subtask.description || undefined,
@@ -380,16 +383,17 @@ Returns the new subtask id.`,
             title: 'Update an Amplify task',
             description: `Change one or more fields on a task that already exists.
 
-Use this when a prompt asks to find a task and update it: move it between columns, mark it done, archive it, assign or unassign it, or edit the title, description, or due date. Call applify_list_tasks first and match the user's words to a task id. Send only the fields that should change. Omitted fields stay as they are.
+Use this when a prompt asks to find a task and update it: move it between columns, mark it done, archive it, assign or unassign it, or edit the title, description, due date, or priority. Call applify_list_tasks first and match the user's words to a task id. Send only the fields that should change. Omitted fields stay as they are.
 
 Assignee accepts a member id, name, or email from that task list. Null or an empty string removes the assignee.
 
 Args:
   - project_id (string): UUID of the board
   - task_id (string): UUID of the task
-  - title, description, status, due, assignee: optional. At least one is required
+  - title, description, status, due, priority, assignee: optional. At least one is required
   - status: open, in progress, done, or archived
   - due: YYYY-MM-DD, or null to clear it
+  - priority: A to D, or null to clear it
 
 Returns the task after the change, including assignee id and name.
 
@@ -403,6 +407,7 @@ Do not use this to create a task. Use applify_create_task for that.`,
                     description: z.string().nullable(),
                     status: z.string(),
                     due: z.string().nullable(),
+                    priority: z.string().nullable(),
                     assignee_id: z.string().nullable(),
                     assignee_name: z.string().nullable(),
                 }),
@@ -422,6 +427,7 @@ Do not use this to create a task. Use applify_create_task for that.`,
                 description,
                 status,
                 due,
+                priority,
                 assignee,
                 response_format,
             },
@@ -434,10 +440,11 @@ Do not use this to create a task. Use applify_create_task for that.`,
                 description === undefined &&
                 status === undefined &&
                 due === undefined &&
+                priority === undefined &&
                 assignee === undefined
             ) {
                 return fail(
-                    'Nothing to change. Pass status, assignee, title, description, or due.',
+                    'Nothing to change. Pass status, assignee, title, description, due, or priority.',
                 );
             }
             try {
@@ -472,6 +479,7 @@ Do not use this to create a task. Use applify_create_task for that.`,
                     description,
                     status,
                     due: due === '' ? null : due,
+                    priority: priority === '' ? null : priority,
                     assigneeId,
                 });
                 if (patched === 'assignee') {
@@ -491,7 +499,7 @@ Do not use this to create a task. Use applify_create_task for that.`,
                     : ' Unassigned.';
                 return present(
                     data,
-                    `Updated **${patched.title}** (\`${patched.id}\`) — ${patched.status}${patched.due ? `, due ${patched.due}` : ''}.${who}`,
+                    `Updated **${patched.title}** (\`${patched.id}\`) — ${patched.status}${patched.priority ? `, priority ${patched.priority}` : ''}${patched.due ? `, due ${patched.due}` : ''}.${who}`,
                     response_format,
                 );
             } catch (error) {
