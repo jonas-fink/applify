@@ -18,9 +18,13 @@ const ALL = 'all';
 const UNASSIGNED = 'unassigned';
 const NONE = 'none';
 
-// A first, no priority last. sort() is stable, so ties keep creation order.
+// A first, no priority last, then earliest due date, no due date last.
+// sort() is stable, so remaining ties keep creation order.
 const rank = (task: Task) =>
     task.priority ? PRIORITIES.indexOf(task.priority) : PRIORITIES.length;
+const dueKey = (task: Task) => (task.due ? String(task.due).slice(0, 10) : '9999');
+const byPriorityThenDue = (a: Task, b: Task) =>
+    rank(a) - rank(b) || dueKey(a).localeCompare(dueKey(b));
 
 export function Board({
     projectId,
@@ -52,7 +56,7 @@ export function Board({
             if (priorityFilter === NONE) return task.priority === null;
             return task.priority === priorityFilter;
         })
-        .sort((a, b) => rank(a) - rank(b));
+        .sort(byPriorityThenDue);
     if (
         selectedId &&
         !visibleTasks.some((task) => task.id === selectedId)
