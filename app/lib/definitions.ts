@@ -17,6 +17,10 @@ export type Status = 'open' | 'in progress' | 'done' | 'archived';
 
 export type BoardStatus = Exclude<Status, 'archived'>;
 
+export const PRIORITIES = ['A', 'B', 'C', 'D'] as const;
+
+export type Priority = (typeof PRIORITIES)[number];
+
 export type SubTask = {
     id: string;
     task_id: string;
@@ -32,6 +36,7 @@ export type Task = {
     description: string | null;
     status: Status;
     due: string | null;
+    priority: Priority | null;
     assignee_id: string | null;
     assignee_name: string | null;
     created_at: string;

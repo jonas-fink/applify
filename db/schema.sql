@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 ALTER TABLE tasks ADD COLUMN IF NOT EXISTS assignee_id UUID REFERENCES users(id) ON DELETE SET NULL;
 
+-- A is most urgent. Null means no priority.
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS priority CHAR(1) CHECK (priority IN ('A', 'B', 'C', 'D'));
+
 CREATE TABLE IF NOT EXISTS subtasks (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,

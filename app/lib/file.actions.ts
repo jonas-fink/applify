@@ -3,7 +3,7 @@
 import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
 import { isUuid, sql } from './data';
-import { describeFile, MAX_FILE_BYTES } from './file-types';
+import { describeFile, isPreviewable, MAX_FILE_BYTES } from './file-types';
 import {
     deleteObject,
     inspectObject,
@@ -164,6 +164,7 @@ export const completeUpload = async (
 export const downloadFile = async (
     projectId: string,
     fileId: string,
+    preview = false,
 ): Promise<FileResult> => {
     const session = await auth();
     const userId = session?.user?.id;
@@ -182,7 +183,13 @@ export const downloadFile = async (
     `;
     if (!file) return { message: 'File not found.' };
 
-    const url = await presignDownload(file.storage_key, file.filename, file.content_type);
+    const inline = preview === true && isPreviewable(file.content_type);
+    const url = await presignDownload(
+        file.storage_key,
+        file.filename,
+        file.content_type,
+        inline ? 'inline' : 'attachment',
+    );
     if (!url) return { message: unconfigured };
     return { url };
 };

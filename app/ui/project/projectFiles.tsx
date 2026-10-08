@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { Download, Eye, Link2Off, Trash2, X } from 'lucide-react';
 import { Button } from '@/app/ui/button';
 import type { MemberRole, ProjectFile } from '@/app/lib/definitions';
 import {
@@ -11,7 +12,7 @@ import {
     downloadFile,
     requestUpload,
 } from '@/app/lib/file.actions';
-import { FILE_ACCEPT } from '@/app/lib/file-types';
+import { FILE_ACCEPT, isPreviewable } from '@/app/lib/file-types';
 
 const formatBytes = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -47,6 +48,10 @@ export function ProjectFiles({
         : files;
     const library = files.filter((file) => file.task_id == null);
     const [message, setMessage] = useState<string | null>(null);
+    const [preview, setPreview] = useState<{
+        url: string;
+        file: ProjectFile;
+    } | null>(null);
     const [pending, startTransition] = useTransition();
     const router = useRouter();
 
@@ -159,6 +164,35 @@ export function ProjectFiles({
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-2">
+                                    {isPreviewable(file.content_type) && (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            disabled={pending}
+                                            onClick={() => {
+                                                setMessage(null);
+                                                startTransition(async () => {
+                                                    const result = await downloadFile(
+                                                        projectId,
+                                                        file.id,
+                                                        true,
+                                                    );
+                                                    if (result.url) {
+                                                        setPreview({ url: result.url, file });
+                                                    } else {
+                                                        setMessage(
+                                                            result.message ??
+                                                                'Could not open the preview.',
+                                                        );
+                                                    }
+                                                });
+                                            }}
+                                        >
+                                            <Eye data-icon="inline-start" />
+                                            Preview
+                                        </Button>
+                                    )}
                                     <Button
                                         type="button"
                                         size="sm"
@@ -183,6 +217,7 @@ export function ProjectFiles({
                                             })
                                         }
                                     >
+                                        <Download data-icon="inline-start" />
                                         Download
                                     </Button>
                                     {taskId && (
@@ -197,6 +232,7 @@ export function ProjectFiles({
                                                 )
                                             }
                                         >
+                                            <Link2Off data-icon="inline-start" />
                                             Unlink
                                         </Button>
                                     )}
@@ -213,6 +249,7 @@ export function ProjectFiles({
                                                 run(() => deleteFile(projectId, file.id));
                                             }}
                                         >
+                                            <Trash2 data-icon="inline-start" />
                                             Delete
                                         </Button>
                                     )}
@@ -223,6 +260,47 @@ export function ProjectFiles({
                 </ul>
             )}
             {message && <p className="text-sm text-destructive">{message}</p>}
+            {preview && (
+                <dialog
+                    ref={(dialog) => {
+                        if (dialog && !dialog.open) dialog.showModal();
+                    }}
+                    onClose={() => setPreview(null)}
+                    onClick={(event) => {
+                        // Click on the backdrop closes it.
+                        if (event.target === event.currentTarget) {
+                            event.currentTarget.close();
+                        }
+                    }}
+                    aria-label={preview.file.filename}
+                    className="m-auto max-h-[90vh] w-[min(64rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-black/60"
+                >
+                    <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+                        <p className="truncate text-sm font-medium">
+                            {preview.file.filename}
+                        </p>
+                        <form method="dialog">
+                            <Button type="submit" size="icon-sm" variant="ghost" aria-label="Close preview">
+                                <X />
+                            </Button>
+                        </form>
+                    </div>
+                    {preview.file.content_type === 'application/pdf' ? (
+                        <iframe
+                            src={preview.url}
+                            title={preview.file.filename}
+                            className="h-[80vh] w-full"
+                        />
+                    ) : (
+                        // eslint-disable-next-line @next/next/no-img-element -- presigned R2 URL, next/image would proxy it
+                        <img
+                            src={preview.url}
+                            alt={preview.file.filename}
+                            className="mx-auto max-h-[80vh] w-auto object-contain"
+                        />
+                    )}
+                </dialog>
+            )}
         </div>
     );
 }

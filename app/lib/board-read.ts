@@ -1,4 +1,4 @@
-import type { BoardStatus, MemberRole, Status } from './definitions';
+import type { BoardStatus, MemberRole, Priority, Status } from './definitions';
 import { isUuid, sql } from './data';
 
 export type ProjectBrief = {
@@ -24,6 +24,7 @@ export type TaskBrief = {
     description: string | null;
     status: Status;
     due: string | null;
+    priority: Priority | null;
     assignee_id: string | null;
     assignee_name: string | null;
     subtasks: {
@@ -128,6 +129,7 @@ export const listTaskBriefs = async (
             description: string | null;
             status: Status;
             due: Date | string | null;
+            priority: Priority | null;
             assignee_id: string | null;
             assignee_name: string | null;
             subtasks: TaskBrief['subtasks'];
@@ -139,6 +141,7 @@ export const listTaskBriefs = async (
             t.description,
             t.status,
             t.due,
+            t.priority,
             t.assignee_id,
             u.name AS assignee_name,
             COALESCE((

@@ -3,7 +3,12 @@
 import clsx from 'clsx';
 import { Archive, Check, Clock, Paperclip } from 'lucide-react';
 import { startTransition, useState, type ReactNode } from 'react';
-import type { BoardStatus, ProjectFile, Task } from '@/app/lib/definitions';
+import type {
+    BoardStatus,
+    Priority,
+    ProjectFile,
+    Task,
+} from '@/app/lib/definitions';
 import { moveTask } from '@/app/lib/task.actions';
 import { formatDue } from '@/app/ui/due';
 
@@ -11,6 +16,13 @@ const dots: Record<BoardStatus, string> = {
     open: 'bg-status-open',
     'in progress': 'bg-status-progress',
     done: 'bg-status-done',
+};
+
+const priorityTones: Record<Priority, string> = {
+    A: 'bg-destructive/12 text-destructive',
+    B: 'bg-status-progress/15 text-status-progress',
+    C: 'bg-primary/15 text-primary',
+    D: 'bg-muted text-muted-foreground',
 };
 
 export function StatusColumn({
@@ -132,6 +144,17 @@ export function StatusColumn({
                                     </p>
                                 )}
                                 <div className="mt-2.5 flex items-center gap-2">
+                                    {task.priority && (
+                                        <span
+                                            title={`Priority ${task.priority}`}
+                                            className={clsx(
+                                                'flex h-6 items-center rounded-md px-1.75 font-mono text-xs font-semibold md:h-4.75 md:px-1.5 md:text-[0.65625rem]',
+                                                priorityTones[task.priority],
+                                            )}
+                                        >
+                                            {task.priority}
+                                        </span>
+                                    )}
                                     {due &&
                                         (due.overdue && !done ? (
                                             <span className="flex h-6 items-center gap-1 rounded-md bg-destructive/12 px-1.75 font-mono text-xs text-destructive md:h-4.75 md:px-1.5 md:text-[0.65625rem]">

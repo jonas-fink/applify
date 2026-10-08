@@ -34,6 +34,10 @@ const BLOCKED = new Set([
     'jar',
 ]);
 
+// Only these render in the browser. Everything else downloads.
+export const isPreviewable = (contentType: string) =>
+    contentType.startsWith('image/') || contentType === 'application/pdf';
+
 export const FILE_ACCEPT = Object.keys(FILE_TYPES)
     .map((ext) => `.${ext}`)
     .join(',');

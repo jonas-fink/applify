@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { UserPlus } from 'lucide-react';
 import { Button } from '@/app/ui/button';
 import { createInvite, revokeInvite } from '@/app/lib/invite.actions';
 
@@ -83,6 +84,7 @@ export function InviteControl({
                 aria-expanded={open}
                 onClick={() => setOpen((value) => !value)}
             >
+                <UserPlus data-icon="inline-start" />
                 Invite
             </Button>
             {open && (

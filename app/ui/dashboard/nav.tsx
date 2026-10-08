@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
-import { Bot, Check, LayoutGrid, LogOut, Plus } from 'lucide-react';
+import { Bell, Bot, Check, ChevronDown, LayoutGrid, LogOut, Plus } from 'lucide-react';
 import type { Project } from '@/app/lib/definitions';
 import { signOutAction } from '@/app/lib/actions';
-import { formatDue } from '@/app/ui/due';
+import { formatDue, isoInDays } from '@/app/ui/due';
 
 // Stable per-project accent so a board is recognisable in the list.
 const dotColors = [
@@ -16,8 +16,27 @@ const dotColors = [
     'bg-chart-4',
 ];
 
-const Nav = ({ projects }: { projects: Project[] }) => {
+// ponytail: derived on read, no stored notifications or read state.
+// Add a notifications table when "newly assigned" or activity matters.
+const ALERT_DAYS = 3;
+
+const Nav = ({ projects, userId }: { projects: Project[]; userId: string }) => {
     const pathname = usePathname();
+    const alertLimit = isoInDays(ALERT_DAYS);
+    const alerts = projects
+        .flatMap((project) =>
+            project.tasks.flatMap((task) => {
+                const due = formatDue(task.due);
+                return task.assignee_id === userId &&
+                    task.status !== 'done' &&
+                    task.status !== 'archived' &&
+                    due &&
+                    due.iso <= alertLimit
+                    ? [{ task, project, due }]
+                    : [];
+            }),
+        )
+        .sort((a, b) => a.due.iso.localeCompare(b.due.iso));
 
     return (
         <div className="flex h-full flex-col gap-1 p-3">
@@ -53,6 +72,64 @@ const Nav = ({ projects }: { projects: Project[] }) => {
                 />
                 All projects
             </Link>
+
+            <details className="group">
+                <summary className="flex h-8.5 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 text-[0.84375rem] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <Bell className="size-3.75" />
+                    Due for you
+                    {alerts.length > 0 && (
+                        <span
+                            className={clsx(
+                                'ml-auto flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-mono text-[0.625rem] font-semibold',
+                                alerts.some((alert) => alert.due.overdue)
+                                    ? 'bg-destructive text-white'
+                                    : 'bg-primary text-primary-foreground',
+                            )}
+                        >
+                            {alerts.length}
+                        </span>
+                    )}
+                    <ChevronDown
+                        className={clsx(
+                            'size-3.5 transition-transform group-open:rotate-180',
+                            alerts.length === 0 && 'ml-auto',
+                        )}
+                    />
+                </summary>
+                <div className="mt-0.5 mb-1 space-y-0.5 pl-3">
+                    {alerts.length === 0 ? (
+                        <p className="px-2.5 py-1.5 text-[0.78125rem] text-muted-foreground">
+                            Nothing assigned to you is due in the next{' '}
+                            {ALERT_DAYS} days.
+                        </p>
+                    ) : (
+                        alerts.map(({ task, project, due }) => (
+                            <Link
+                                key={task.id}
+                                href={`/dashboard/projects/${project.id}`}
+                                className="block rounded-lg px-2.5 py-1.5 hover:bg-sidebar-accent"
+                            >
+                                <span className="block truncate text-[0.8125rem]">
+                                    {task.title}
+                                </span>
+                                <span className="flex justify-between gap-2 text-[0.6875rem] text-muted-foreground">
+                                    <span className="truncate">
+                                        {project.title}
+                                    </span>
+                                    <span
+                                        className={clsx(
+                                            'shrink-0 font-mono',
+                                            due.overdue && 'text-destructive',
+                                        )}
+                                    >
+                                        {due.label}
+                                    </span>
+                                </span>
+                            </Link>
+                        ))
+                    )}
+                </div>
+            </details>
 
             <div className="flex items-center justify-between px-2.5 pt-5 pb-1.5">
                 <span className="text-[0.6875rem] font-semibold tracking-[0.07em] text-muted-foreground uppercase">
