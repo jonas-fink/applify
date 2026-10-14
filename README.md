@@ -1,33 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Amplify
 
-## Getting Started
+Shared project boards for a small team. Tasks, an archive, files, and invites live in one place that people and agents read and write together. Cursor, Claude, and ChatGPT connect as the signed-in user and only see the projects that user belongs to.
 
-First, run the development server:
+Work on a project otherwise splits across a board, a chat, and an assistant session. Status, assignees, checklists, and files sit in one place, and the next instruction to an agent sits in another, with no shared idea of who is a member. Amplify is that one surface: a board with a fixed set of statuses, membership as the access boundary, and a small set of agent tools that write through the same path as the UI.
+
+Live: [amplify.tail2593e2.ts.net](https://amplify.tail2593e2.ts.net)
+
+## What it does
+
+- Projects with tasks in **Open**, **In progress**, and **Done**. The archive is a fourth status, not a second table, so completed work stays off the board and still counts in the project summary.
+- Priority, due date, assignee, and a subtask checklist on each task.
+- Invite links. Owners can see members and remove them. Removing someone clears their assignments, and the last owner cannot be removed.
+- Search across the projects you own or have joined, by title and description.
+- Files attached to a project or a task. Bytes go to a private Cloudflare R2 bucket through short-lived presigned URLs.
+- A project summary of what is done, in progress, and still open. An optional Gemini rewrite only runs when `GEMINI_API_KEY` is set.
+- Agent access from `/dashboard/agents`. A bearer key (`apl_…`) is for Cursor and Claude. Claude and ChatGPT connectors use OAuth on the public `/api/mcp` URL. Both paths call the same write module as the board, so membership is checked once, in the transaction, not separately in the UI and the tools.
+
+The agent tools are `applify_list_projects`, `applify_list_tasks`, `applify_create_task`, `applify_create_subtask`, `applify_update_task`, and `applify_update_subtask`.
+
+## Stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Postgres on Supabase through the `postgres` driver (no ORM), Auth.js credentials with bcrypt, MCP, Cloudflare R2, Docker.
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000). Sign-up and login need `POSTGRES_URL` and `AUTH_SECRET` in `.env`. Apply `db/schema.sql` in the Supabase SQL editor. It is not run by the app or the container. File uploads also need the `S3_*` variables listed under Deploy. `GEMINI_API_KEY` is optional.
 
 ## Deploy
 

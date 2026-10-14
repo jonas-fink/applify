@@ -52,7 +52,7 @@ export function ProjectSummary({ projectId }: { projectId: string }) {
                 {pending ? 'Summarizing…' : 'Summary'}
             </Button>
             {open && (
-                <div className="fixed inset-x-4 z-30 mt-2 max-h-[min(70vh,36rem)] w-auto overflow-y-auto rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:w-[36rem]">
+                <div className="fixed inset-x-4 z-30 mt-2 max-h-[min(70vh,36rem)] w-auto overflow-y-auto rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:w-xl">
                     {error && (
                         <p className="text-sm text-destructive">{error}</p>
                     )}

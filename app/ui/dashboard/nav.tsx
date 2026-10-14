@@ -3,7 +3,16 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
-import { Bell, Bot, Check, ChevronDown, LayoutGrid, LogOut, Plus } from 'lucide-react';
+import {
+    Bell,
+    Bot,
+    CalendarDays,
+    Check,
+    ChevronDown,
+    LayoutGrid,
+    LogOut,
+    Plus,
+} from 'lucide-react';
 import type { Project } from '@/app/lib/definitions';
 import { signOutAction } from '@/app/lib/actions';
 import { formatDue, isoInDays } from '@/app/ui/due';
@@ -71,6 +80,24 @@ const Nav = ({ projects, userId }: { projects: Project[]; userId: string }) => {
                     )}
                 />
                 All projects
+            </Link>
+
+            <Link
+                href="/dashboard/calendar"
+                className={clsx(
+                    'flex h-8.5 items-center gap-2.5 rounded-lg px-2.5 text-[0.84375rem] font-medium transition-colors',
+                    pathname === '/dashboard/calendar'
+                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
+                )}
+            >
+                <CalendarDays
+                    className={clsx(
+                        'size-3.75',
+                        pathname === '/dashboard/calendar' && 'text-primary',
+                    )}
+                />
+                Calendar
             </Link>
 
             <details className="group">
