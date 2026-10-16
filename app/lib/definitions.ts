@@ -48,6 +48,7 @@ export type ProjectFile = {
     id: string;
     project_id: string;
     task_id: string | null;
+    folder_id: string | null;
     uploaded_by: string;
     uploaded_by_name: string;
     filename: string;
@@ -55,6 +56,25 @@ export type ProjectFile = {
     size_bytes: number;
     created_at: string;
     task_title: string | null;
+};
+
+export type ProjectFolder = {
+    id: string;
+    parent_id: string | null;
+    name: string;
+    created_by: string;
+};
+
+export type Notification = {
+    id: string;
+    kind: 'invite' | 'assigned';
+    project_id: string;
+    project_title: string;
+    task_id: string | null;
+    task_title: string | null;
+    actor_name: string | null;
+    created_at: string;
+    read_at: string | null;
 };
 
 export type Project = {
@@ -70,4 +90,5 @@ export type Project = {
     members: Member[];
     tasks: Task[];
     files: ProjectFile[];
+    folders: ProjectFolder[];
 };

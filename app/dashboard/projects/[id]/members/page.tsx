@@ -1,6 +1,7 @@
 import { fetchActiveInvite, fetchProject } from '@/app/lib/data';
 import ProjectHeader from '@/app/ui/project/projectHeader';
 import { RemoveMember } from '@/app/ui/project/removeMember';
+import { TransferOwner } from '@/app/ui/project/transferOwner';
 import { auth } from '@/auth';
 import { notFound } from 'next/navigation';
 
@@ -31,7 +32,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                     <h2 className="text-lg font-semibold tracking-tight">Members</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {isOwner
-                            ? 'Removing someone takes away their access to the board, files, archive, and summary. Their tasks and uploads stay on the project. Tasks assigned to them become unassigned.'
+                            ? 'Removing someone takes away their access to the board, files, archive, and summary. Their tasks and uploads stay on the project. Tasks assigned to them become unassigned. Make owner hands the project to someone else and makes you a member.'
                             : 'Everyone on this project. Only the owner can remove people or create invite links.'}
                     </p>
                 </div>
@@ -53,6 +54,13 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                                 <span className="text-xs text-muted-foreground capitalize">
                                     {member.role}
                                 </span>
+                                {isOwner && member.role === 'member' && (
+                                    <TransferOwner
+                                        projectId={project.id}
+                                        memberId={member.id}
+                                        name={member.name}
+                                    />
+                                )}
                                 {isOwner && member.id !== userId && (
                                     <RemoveMember
                                         projectId={project.id}

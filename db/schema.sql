@@ -119,3 +119,30 @@ ON CONFLICT (project_id, user_id) DO NOTHING;
 
 
 
+CREATE TABLE IF NOT EXISTS project_folders (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    -- No ON DELETE: Postgres refuses to delete a folder that still has subfolders or files.
+    parent_id UUID REFERENCES project_folders(id),
+    name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+    created_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE NULLS NOT DISTINCT (project_id, parent_id, name)
+);
+
+ALTER TABLE project_files ADD COLUMN IF NOT EXISTS folder_id UUID REFERENCES project_folders(id);
+
+-- An 'invite' row is the invite itself: accepting it adds the member.
+CREATE TABLE IF NOT EXISTS notifications (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('invite', 'assigned')),
+    project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    task_id UUID REFERENCES tasks(id) ON DELETE CASCADE,
+    actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    read_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS notifications_user_id_idx ON notifications (user_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS notifications_one_invite ON notifications (user_id, project_id) WHERE kind = 'invite';

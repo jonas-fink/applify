@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import type { Project } from './definitions';
+import type { Notification, Project } from './definitions';
 import { hashInviteToken } from './invite-token';
 
 // Transaction pooler (port 6543) drops prepared statements between queries.
@@ -62,6 +62,7 @@ const selectProjects = async (
                             pf.id,
                             pf.project_id,
                             pf.task_id,
+                            pf.folder_id,
                             pf.uploaded_by,
                             uploader.name AS uploaded_by_name,
                             pf.filename,
@@ -75,7 +76,20 @@ const selectProjects = async (
                         WHERE pf.project_id = p.id
                           AND pf.status = 'ready'
                     ) f
-                ), '[]') AS files
+                ), '[]') AS files,
+                COALESCE((
+                    SELECT json_agg(
+                        json_build_object(
+                            'id', pf.id,
+                            'parent_id', pf.parent_id,
+                            'name', pf.name,
+                            'created_by', pf.created_by
+                        )
+                        ORDER BY pf.name
+                    )
+                    FROM project_folders pf
+                    WHERE pf.project_id = p.id
+                ), '[]') AS folders
             FROM projects p
             JOIN project_members viewer
               ON viewer.project_id = p.id AND viewer.user_id = ${userId}
@@ -125,3 +139,25 @@ export const fetchInvitePreview = async (token: string) => {
     `;
     return row ?? null;
 };
+
+export const fetchNotifications = (userId: string) =>
+    sql<Notification[]>`
+        SELECT
+            n.id,
+            n.kind,
+            n.project_id,
+            p.title AS project_title,
+            n.task_id,
+            t.title AS task_title,
+            actor.name AS actor_name,
+            n.created_at,
+            n.read_at
+        FROM notifications n
+        JOIN projects p ON p.id = n.project_id
+        LEFT JOIN tasks t ON t.id = n.task_id
+        LEFT JOIN users actor ON actor.id = n.actor_id
+        WHERE n.user_id = ${userId}
+          AND (n.kind <> 'invite' OR n.created_at > now() - interval '7 days')
+        ORDER BY n.created_at DESC
+        LIMIT 30
+    `;
