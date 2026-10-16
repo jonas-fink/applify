@@ -31,7 +31,12 @@ const viewer = async (projectId: string, userId: string) => {
 
 export const requestUpload = async (
     projectId: string,
-    input: { filename: string; sizeBytes: number; taskId?: string | null },
+    input: {
+        filename: string;
+        sizeBytes: number;
+        taskId?: string | null;
+        folderId?: string | null;
+    },
 ): Promise<FileResult> => {
     const session = await auth();
     const userId = session?.user?.id;
@@ -58,6 +63,10 @@ export const requestUpload = async (
     if (taskId && !isUuid(taskId)) {
         return { message: 'Task not found.' };
     }
+    const folderId = input.folderId ?? null;
+    if (folderId && !isUuid(folderId)) {
+        return { message: 'Folder not found.' };
+    }
 
     const fileId = crypto.randomUUID();
     const storageKey = `projects/${projectId}/${fileId}`;
@@ -65,11 +74,11 @@ export const requestUpload = async (
     try {
         const inserted = await sql`
             INSERT INTO project_files (
-                id, project_id, task_id, uploaded_by, filename,
+                id, project_id, task_id, folder_id, uploaded_by, filename,
                 content_type, size_bytes, storage_key, status
             )
             SELECT
-                ${fileId}, p.id, ${taskId}, ${userId}, ${described.filename},
+                ${fileId}, p.id, ${taskId}, ${folderId}, ${userId}, ${described.filename},
                 ${described.contentType}, ${input.sizeBytes}, ${storageKey}, 'pending'
             FROM projects p
             JOIN project_members m ON m.project_id = p.id
@@ -80,6 +89,13 @@ export const requestUpload = async (
                 OR EXISTS (
                     SELECT 1 FROM tasks t
                     WHERE t.id = ${taskId} AND t.project_id = p.id
+                )
+              )
+              AND (
+                ${folderId}::uuid IS NULL
+                OR EXISTS (
+                    SELECT 1 FROM project_folders d
+                    WHERE d.id = ${folderId} AND d.project_id = p.id
                 )
               )
         `;

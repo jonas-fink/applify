@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState, useTransition } from 'react';
 import clsx from 'clsx';
 import {
     Bell,
@@ -10,10 +11,16 @@ import {
     Check,
     ChevronDown,
     LayoutGrid,
+    Inbox,
     LogOut,
     Plus,
 } from 'lucide-react';
-import type { Project } from '@/app/lib/definitions';
+import type { Notification, Project } from '@/app/lib/definitions';
+import {
+    acceptInviteNotification,
+    declineInviteNotification,
+    markNotificationsRead,
+} from '@/app/lib/notification.actions';
 import { signOutAction } from '@/app/lib/actions';
 import { formatDue, isoInDays } from '@/app/ui/due';
 
@@ -25,11 +32,19 @@ const dotColors = [
     'bg-chart-4',
 ];
 
-// ponytail: derived on read, no stored notifications or read state.
-// Add a notifications table when "newly assigned" or activity matters.
+// ponytail: due alerts are derived on read; invites and assignments live in
+// `notifications`. Refreshed on navigation, add polling or push if that lags.
 const ALERT_DAYS = 3;
 
-const Nav = ({ projects, userId }: { projects: Project[]; userId: string }) => {
+const Nav = ({
+    projects,
+    userId,
+    notifications,
+}: {
+    projects: Project[];
+    userId: string;
+    notifications: Notification[];
+}) => {
     const pathname = usePathname();
     const alertLimit = isoInDays(ALERT_DAYS);
     const alerts = projects
@@ -99,6 +114,8 @@ const Nav = ({ projects, userId }: { projects: Project[]; userId: string }) => {
                 />
                 Calendar
             </Link>
+
+            <Notifications notifications={notifications} />
 
             <details className="group">
                 <summary className="flex h-8.5 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 text-[0.84375rem] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
@@ -254,5 +271,99 @@ const Nav = ({ projects, userId }: { projects: Project[]; userId: string }) => {
         </div>
     );
 };
+
+function Notifications({ notifications }: { notifications: Notification[] }) {
+    const unread = notifications.filter((n) => n.read_at == null).length;
+    const [message, setMessage] = useState<string | null>(null);
+    const [pending, startTransition] = useTransition();
+
+    return (
+        <details
+            className="group/notes"
+            onToggle={(event) => {
+                if (event.currentTarget.open && unread > 0) {
+                    startTransition(() => markNotificationsRead());
+                }
+            }}
+        >
+            <summary className="flex h-8.5 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2.5 text-[0.84375rem] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <Inbox className="size-3.75" />
+                Notifications
+                {unread > 0 && (
+                    <span className="ml-auto flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary px-1 font-mono text-[0.625rem] font-semibold text-primary-foreground">
+                        {unread}
+                    </span>
+                )}
+                <ChevronDown
+                    className={clsx(
+                        'size-3.5 transition-transform group-open/notes:rotate-180',
+                        unread === 0 && 'ml-auto',
+                    )}
+                />
+            </summary>
+            <div className="mt-0.5 mb-1 max-h-72 space-y-0.5 overflow-y-auto pl-3">
+                {notifications.length === 0 ? (
+                    <p className="px-2.5 py-1.5 text-[0.78125rem] text-muted-foreground">
+                        No notifications.
+                    </p>
+                ) : (
+                    notifications.map((note) =>
+                        note.kind === 'invite' ? (
+                            <div key={note.id} className="rounded-lg px-2.5 py-1.5">
+                                <span className="block text-[0.8125rem]">
+                                    {note.actor_name ?? 'Someone'} invited you to{' '}
+                                    <span className="font-medium">{note.project_title}</span>
+                                </span>
+                                <span className="mt-1 flex gap-1.5">
+                                    <button
+                                        type="button"
+                                        disabled={pending}
+                                        onClick={() => {
+                                            setMessage(null);
+                                            startTransition(async () => {
+                                                const result = await acceptInviteNotification(note.id);
+                                                if (result?.message) setMessage(result.message);
+                                            });
+                                        }}
+                                        className="rounded-md bg-primary px-2 py-0.5 text-[0.75rem] font-medium text-primary-foreground disabled:opacity-50"
+                                    >
+                                        Accept
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={pending}
+                                        onClick={() =>
+                                            startTransition(() => declineInviteNotification(note.id))
+                                        }
+                                        className="rounded-md px-2 py-0.5 text-[0.75rem] text-muted-foreground hover:bg-sidebar-accent disabled:opacity-50"
+                                    >
+                                        Decline
+                                    </button>
+                                </span>
+                            </div>
+                        ) : (
+                            <Link
+                                key={note.id}
+                                href={`/dashboard/projects/${note.project_id}`}
+                                className="block rounded-lg px-2.5 py-1.5 hover:bg-sidebar-accent"
+                            >
+                                <span className="block truncate text-[0.8125rem]">
+                                    {note.task_title ?? 'A task'}
+                                </span>
+                                <span className="block truncate text-[0.6875rem] text-muted-foreground">
+                                    Assigned by {note.actor_name ?? 'someone'} ·{' '}
+                                    {note.project_title}
+                                </span>
+                            </Link>
+                        ),
+                    )
+                )}
+                {message && (
+                    <p className="px-2.5 py-1 text-[0.75rem] text-destructive">{message}</p>
+                )}
+            </div>
+        </details>
+    );
+}
 
 export default Nav;

@@ -4,14 +4,22 @@ import { ProjectFiles } from '@/app/ui/project/projectFiles';
 import { auth } from '@/auth';
 import { notFound } from 'next/navigation';
 
-export default async function Page(props: { params: Promise<{ id: string }> }) {
+export default async function Page(props: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<{ folder?: string | string[] }>;
+}) {
     const params = await props.params;
+    const { folder } = await props.searchParams;
     const session = await auth();
     const userId = session?.user?.id;
     if (!userId) notFound();
 
     const project = await fetchProject(params.id, userId);
     if (!project) notFound();
+
+    // Unknown or foreign folder ids fall back to the root.
+    const folderId =
+        project.folders.find((f) => f.id === folder)?.id ?? null;
 
     const invite =
         project.role === 'owner'
@@ -30,7 +38,7 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                     <h2 className="text-lg font-semibold tracking-tight">Files</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Shared with everyone on this project. A file can also be
-                        attached to one task. The uploader or an owner can delete it.
+                        attached to one task and sorted into folders. The uploader or an owner can delete it.
                     </p>
                 </div>
                 <ProjectFiles
@@ -38,6 +46,8 @@ export default async function Page(props: { params: Promise<{ id: string }> }) {
                     files={project.files}
                     viewerId={userId}
                     viewerRole={project.role}
+                    folders={project.folders}
+                    folderId={folderId}
                 />
             </div>
         </div>

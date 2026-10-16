@@ -191,6 +191,7 @@ export const patchTask = async (
             priority: Priority | null;
             assignee_id: string | null;
             assignee_name: string | null;
+            previous_assignee_id: string | null;
         }[]
     >`
         UPDATE tasks t
@@ -202,12 +203,14 @@ export const patchTask = async (
             priority = CASE WHEN ${prioritySet} THEN ${patch.priority ?? null}::char(1) ELSE t.priority END,
             assignee_id = CASE WHEN ${assigneeSet} THEN ${patch.assigneeId ?? null}::uuid ELSE t.assignee_id END,
             updated_at = now()
-        FROM project_members m
+        FROM project_members m, tasks old
         WHERE t.id = ${taskId}
           AND t.project_id = ${projectId}
           AND m.project_id = t.project_id
           AND m.user_id = ${userId}
+          AND old.id = t.id
         RETURNING
+            old.assignee_id AS previous_assignee_id,
             t.id,
             t.title,
             t.description,
@@ -218,7 +221,21 @@ export const patchTask = async (
             (SELECT u.name FROM users u WHERE u.id = t.assignee_id) AS assignee_name
     `;
     if (!row) return 'not-found';
-    return { ...row, due: dateOnly(row.due) };
+
+    if (
+        row.assignee_id &&
+        row.assignee_id !== row.previous_assignee_id &&
+        row.assignee_id !== userId
+    ) {
+        await sql`
+            INSERT INTO notifications (user_id, kind, project_id, task_id, actor_id)
+            VALUES (${row.assignee_id}, 'assigned', ${projectId}, ${taskId}, ${userId})
+        `;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- strip the internal field
+    const { previous_assignee_id, ...task } = row;
+    return { ...task, due: dateOnly(task.due) };
 };
 
 export const patchSubtask = async (

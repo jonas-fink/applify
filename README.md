@@ -82,6 +82,8 @@ ALTER TABLE project_files ENABLE ROW LEVEL SECURITY;
 ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE oauth_codes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE oauth_refresh_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE project_folders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 ```
 
 Add no policies for `anon` or `authenticated`. Do not `FORCE ROW LEVEL SECURITY`. If nothing else uses the Data API, disable it in the project settings. The app does not need it.

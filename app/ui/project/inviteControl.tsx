@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { UserPlus } from 'lucide-react';
 import { Button } from '@/app/ui/button';
-import { createInvite, revokeInvite } from '@/app/lib/invite.actions';
+import { createInvite, inviteByEmail, revokeInvite } from '@/app/lib/invite.actions';
 
 const formatWhen = (iso: string) =>
     new Date(iso).toLocaleString(undefined, {
@@ -25,6 +25,8 @@ export function InviteControl({
     const [copied, setCopied] = useState(false);
     const [hidden, setHidden] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
+    const [email, setEmail] = useState('');
+    const [sentTo, setSentTo] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const showActive = !hidden && Boolean(expiresAt || link);
 
@@ -63,6 +65,20 @@ export function InviteControl({
         });
     };
 
+    const onInviteEmail = () => {
+        setMessage(null);
+        setSentTo(null);
+        startTransition(async () => {
+            const result = await inviteByEmail(projectId, email);
+            if (result.message) {
+                setMessage(result.message);
+                return;
+            }
+            setSentTo(email.trim());
+            setEmail('');
+        });
+    };
+
     const onCopy = () => {
         if (!link) return;
         startTransition(async () => {
@@ -89,7 +105,35 @@ export function InviteControl({
             </Button>
             {open && (
                 <div className="fixed inset-x-4 z-30 mt-2 w-auto rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:w-80">
-                    <p className="text-sm text-muted-foreground">
+                    <form
+                        className="space-y-2 border-b border-border pb-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            onInviteEmail();
+                        }}
+                    >
+                        <label className="block text-sm text-muted-foreground">
+                            Invite someone with an Amplify account. They accept
+                            from their notifications.
+                            <input
+                                type="email"
+                                required
+                                value={email}
+                                onChange={(event) => setEmail(event.target.value)}
+                                placeholder="name@example.com"
+                                className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground"
+                            />
+                        </label>
+                        <Button type="submit" size="sm" disabled={pending || !email.trim()}>
+                            Send invite
+                        </Button>
+                        {sentTo && (
+                            <p className="text-sm text-muted-foreground">
+                                Invite sent to {sentTo}.
+                            </p>
+                        )}
+                    </form>
+                    <p className="mt-4 text-sm text-muted-foreground">
                         Anyone with the link can join this project for 7 days.
                         Creating a new link replaces the previous one.
                     </p>

@@ -99,3 +99,50 @@ export const revokeInvite = async (
 };
 
 export const acceptInvite = async (token: string) => joinProject(token);
+
+export const inviteByEmail = async (
+    projectId: string,
+    email: string,
+): Promise<InviteActionState> => {
+    const session = await auth();
+    const userId = session?.user?.id;
+    if (!userId) {
+        return { message: 'You must be signed in to invite people.' };
+    }
+    const address = email.trim().toLowerCase();
+    if (!address || address.length > 320) {
+        return { message: 'Enter an email address.' };
+    }
+
+    try {
+        const [owner] = await sql`
+            SELECT 1 FROM project_members
+            WHERE project_id = ${projectId} AND user_id = ${userId} AND role = 'owner'
+        `;
+        if (!owner) return { message: 'Only the project owner can invite people.' };
+
+        const [invitee] = await sql<{ id: string; member: boolean }[]>`
+            SELECT u.id, EXISTS (
+                SELECT 1 FROM project_members m
+                WHERE m.project_id = ${projectId} AND m.user_id = u.id
+            ) AS member
+            FROM users u
+            WHERE lower(u.email) = ${address}
+        `;
+        if (!invitee) return { message: 'No Amplify account uses that email.' };
+        if (invitee.member) return { message: 'That person is already on this project.' };
+
+        // A repeat invite refreshes the old one instead of stacking.
+        await sql`
+            INSERT INTO notifications (user_id, kind, project_id, actor_id)
+            VALUES (${invitee.id}, 'invite', ${projectId}, ${userId})
+            ON CONFLICT (user_id, project_id) WHERE kind = 'invite'
+            DO UPDATE SET created_at = now(), read_at = NULL, actor_id = EXCLUDED.actor_id
+        `;
+    } catch (error) {
+        console.error(error);
+        return { message: 'Database error: Failed to send the invite.' };
+    }
+
+    return {};
+};
