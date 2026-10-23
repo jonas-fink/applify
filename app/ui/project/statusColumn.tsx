@@ -48,7 +48,13 @@ export function StatusColumn({
                 event.preventDefault();
                 setOver(true);
             }}
-            onDragLeave={() => setOver(false)}
+            onDragLeave={(event) => {
+                // Moving onto a card inside the column is not leaving it.
+                if (event.currentTarget.contains(event.relatedTarget as Node)) {
+                    return;
+                }
+                setOver(false);
+            }}
             onDrop={(event) => {
                 event.preventDefault();
                 setOver(false);
@@ -57,7 +63,7 @@ export function StatusColumn({
                     startTransition(() => moveTask(projectId, taskId, status));
                 }
             }}
-            className="flex min-w-68 flex-1 flex-col gap-2.5 max-md:w-full max-md:min-w-0 max-md:shrink-0 max-md:grow-0 max-md:basis-full max-md:snap-start max-md:gap-3"
+            className="flex min-h-[60vh] min-w-68 flex-1 flex-col gap-2.5 max-md:w-full max-md:min-w-0 max-md:shrink-0 max-md:grow-0 max-md:basis-full max-md:snap-start max-md:gap-3"
         >
             <div className="flex items-center gap-2 px-1 pb-0.5">
                 <span className={`size-1.75 rounded-full ${dots[status]}`} />

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import clsx from 'clsx';
+import { startTransition, useState } from 'react';
 import {
     PRIORITIES,
     type BoardStatus,
@@ -9,6 +10,7 @@ import {
     type ProjectFile,
     type Task,
 } from '@/app/lib/definitions';
+import { moveTask } from '@/app/lib/task.actions';
 import { AddTask } from './addTask';
 import { StatusColumn } from './statusColumn';
 import { TaskPanel } from './taskPanel';
@@ -44,6 +46,8 @@ export function Board({
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [assigneeFilter, setAssigneeFilter] = useState(ALL);
     const [priorityFilter, setPriorityFilter] = useState(ALL);
+    const [dragging, setDragging] = useState(false);
+    const [overStatus, setOverStatus] = useState<BoardStatus | null>(null);
     const boardTasks = tasks.filter((task) => task.status !== 'archived');
     const visibleTasks = boardTasks
         .filter((task) => {
@@ -110,7 +114,11 @@ export function Board({
                     <option value={NONE}>None</option>
                 </select>
             </div>
-            <div className="flex w-full min-w-0 snap-x snap-mandatory scroll-px-4 items-start gap-4 overflow-x-auto px-4 py-4 sm:scroll-px-6 sm:px-6 sm:py-5 md:snap-none md:scroll-px-0 md:gap-3.5">
+            <div
+                onDragStart={() => setDragging(true)}
+                onDragEnd={() => setDragging(false)}
+                className="flex w-full min-w-0 snap-x snap-mandatory scroll-px-4 items-stretch gap-4 overflow-x-auto px-4 py-4 sm:scroll-px-6 sm:px-6 sm:py-5 md:snap-none md:scroll-px-0 md:gap-3.5"
+            >
                 {STATUSES.map((status) => (
                     <StatusColumn
                         key={status}
@@ -129,6 +137,42 @@ export function Board({
                     />
                 ))}
             </div>
+            {dragging && (
+                // On mobile the other columns are off-screen while a card is
+                // held, so offer every status as a drop target at the bottom.
+                <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-sidebar-border bg-sidebar p-3 md:hidden">
+                    {STATUSES.map((status) => (
+                        <div
+                            key={status}
+                            onDragOver={(event) => {
+                                event.preventDefault();
+                                setOverStatus(status);
+                            }}
+                            onDragLeave={() => setOverStatus(null)}
+                            onDrop={(event) => {
+                                event.preventDefault();
+                                setOverStatus(null);
+                                setDragging(false);
+                                const taskId =
+                                    event.dataTransfer.getData('text/plain');
+                                if (taskId) {
+                                    startTransition(() =>
+                                        moveTask(projectId, taskId, status),
+                                    );
+                                }
+                            }}
+                            className={clsx(
+                                'flex h-14 items-center justify-center rounded-xl border-[1.5px] border-dashed text-sm font-medium capitalize',
+                                overStatus === status
+                                    ? 'border-primary bg-primary/10 text-foreground'
+                                    : 'border-border text-muted-foreground',
+                            )}
+                        >
+                            {status}
+                        </div>
+                    ))}
+                </div>
+            )}
             {selected && (
                 <TaskPanel
                     key={selected.id}

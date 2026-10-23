@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Trash2, X } from 'lucide-react';
+import { Check, Plus, Save, Trash2, X } from 'lucide-react';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { Button } from '@/app/ui/button';
 import {
@@ -205,6 +205,7 @@ function EditTaskForm({
                 </label>
             </div>
             <Button type="submit" disabled={pending}>
+                <Save data-icon="inline-start" />
                 {pending ? 'Saving…' : 'Save'}
             </Button>
             <FormError state={state} />
@@ -341,8 +342,13 @@ function AddChecklistItem({
                     aria-label="Checklist item"
                     className={`${fieldClass} min-w-0 flex-1`}
                 />
-                <Button type="submit" size="sm" disabled={pending}>
-                    Add
+                <Button
+                    type="submit"
+                    size="icon"
+                    disabled={pending}
+                    aria-label="Add checklist item"
+                >
+                    <Plus />
                 </Button>
             </div>
             <FormError state={state} />

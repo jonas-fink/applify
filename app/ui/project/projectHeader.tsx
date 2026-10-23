@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import clsx from 'clsx';
-import { ChevronDown, Pencil } from 'lucide-react';
 import type { Project } from '@/app/lib/definitions';
 import { formatDue } from '@/app/ui/due';
 import { InviteControl } from './inviteControl';
@@ -101,6 +100,7 @@ export default function ProjectHeader({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <ProjectSummary projectId={project.id} />
+                    {isOwner && <ProjectEditor project={project} />}
                     {isOwner && (
                         <InviteControl
                             projectId={project.id}
@@ -109,17 +109,6 @@ export default function ProjectHeader({
                     )}
                 </div>
             </div>
-
-            {isOwner && (
-                <details className="group rounded-lg border border-border bg-card/60 px-3.5 py-2.5">
-                    <summary className="flex cursor-pointer list-none items-center gap-2 text-[0.8125rem] font-medium text-muted-foreground hover:text-foreground group-open:text-foreground [&::-webkit-details-marker]:hidden">
-                        <Pencil className="size-3.5" />
-                        Edit project
-                        <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" />
-                    </summary>
-                    <ProjectEditor project={project} />
-                </details>
-            )}
 
             <nav className="-mx-4 flex gap-5 overflow-x-auto px-4 sm:mx-0 sm:gap-6 sm:overflow-visible sm:px-0">
                 {links.map((link) => (

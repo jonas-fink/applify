@@ -1,5 +1,6 @@
 'use client';
 
+import { Plus } from 'lucide-react';
 import { useActionState, useEffect, useRef } from 'react';
 import { Button } from '@/app/ui/button';
 import { createTask } from '@/app/lib/task.actions';
@@ -27,22 +28,29 @@ export function AddTask({ projectId }: { projectId: string }) {
     return (
         <form ref={formRef} action={formAction} className="flex flex-col gap-2">
             <input type="hidden" name="status" value="open" />
-            <input
-                name="title"
-                required
-                placeholder="Task title"
-                aria-label="Task title"
-                className={fieldClass}
-            />
+            <div className="flex gap-2">
+                <input
+                    name="title"
+                    required
+                    placeholder="Task title"
+                    aria-label="Task title"
+                    className={`${fieldClass} min-w-0 flex-1`}
+                />
+                <Button
+                    type="submit"
+                    size="icon"
+                    disabled={pending}
+                    aria-label="Add task"
+                >
+                    <Plus />
+                </Button>
+            </div>
             <input
                 name="description"
                 placeholder="Description (optional)"
                 aria-label="Task description"
                 className={fieldClass}
             />
-            <Button type="submit" size="sm" disabled={pending}>
-                {pending ? 'Adding…' : 'Add task'}
-            </Button>
             <FormError state={state} />
         </form>
     );

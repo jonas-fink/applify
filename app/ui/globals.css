@@ -97,8 +97,8 @@
     --card-foreground: #edeae5;
     --popover: #141312;
     --popover-foreground: #edeae5;
-    --primary: #d97757;
-    --primary-foreground: #1a1210;
+    --primary: #b5532f;
+    --primary-foreground: #ffffff;
     --secondary: #1c1a19;
     --secondary-foreground: #edeae5;
     --muted: #1c1a19;
@@ -119,8 +119,8 @@
     --chart-5: #e5644e;
     --sidebar: #0a0908;
     --sidebar-foreground: #edeae5;
-    --sidebar-primary: #d97757;
-    --sidebar-primary-foreground: #1a1210;
+    --sidebar-primary: #b5532f;
+    --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #1c1a19;
     --sidebar-accent-foreground: #edeae5;
     --sidebar-border: #211e1c;
