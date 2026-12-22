@@ -1,7 +1,8 @@
 services:
   applify:
-    build: .
-    image: applify:local
+    # Built by GitHub Actions (.github/workflows/deploy.yml) and pulled here.
+    # Local build without the registry: docker build -t ghcr.io/jonas-fink/applify:latest .
+    image: ghcr.io/jonas-fink/applify:latest
     ports:
       - "127.0.0.1:3000:3000"
     env_file:
