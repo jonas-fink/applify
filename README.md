@@ -33,9 +33,9 @@ Open [http://localhost:3000](http://localhost:3000). Sign-up and login need `POS
 
 ## Deploy
 
-A push to `main` rebuilds the image on the self-hosted GitHub runner and recreates the container. Portainer shows the Compose project named `applify`. There is no registry.
+A push to `main` builds the image in GitHub Actions and pushes it to `ghcr.io/jonas-fink/applify`. The server holds a copy of `docker-compose.yml` and `tailscale/`, and a cron job runs `docker compose pull` and `up -d` every five minutes, so the container is only recreated when the image changed. Portainer shows the Compose project named `applify`.
 
-Before the first deploy, put this env file on the server at `/opt/applify/.env`. The runner user must be able to read it. Do not commit it.
+Before the first deploy, put this env file on the server at `/opt/applify/.env`. The user running Compose must be able to read it. Do not commit it.
 
 ```bash
 POSTGRES_URL=postgres://...
