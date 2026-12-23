@@ -1,6 +1,6 @@
 services:
   applify:
-    # Built by GitHub Actions (.github/workflows/deploy.yml) and pulled here.
+    # Built by GitHub Actions (.github/workflows/build.yml) and pulled here.
     # Local build without the registry: docker build -t ghcr.io/jonas-fink/applify:latest .
     image: ghcr.io/jonas-fink/applify:latest
     ports:
