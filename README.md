@@ -67,6 +67,8 @@ Agent keys live in `api_keys`. Apply `db/schema.sql` when that table, or the OAu
 
 The R2 bucket stays private. Its CORS policy should allow `PUT` and `GET` from `https://amplify.tail2593e2.ts.net` only. Uploads and downloads use short-lived presigned URLs, so the file bytes do not pass through Funnel.
 
+Login allows 10 failed attempts per IP and 30 per email in 15 minutes, sign-up 5 accounts per IP and hour (`app/lib/rate-limit.ts`). The counters live in memory, so they reset on restart and assume one container. The IP is the last `X-Forwarded-For` entry, which the Tailscale sidecar sets.
+
 ### Supabase before launch
 
 This app talks to Postgres with `POSTGRES_URL`. That role owns the tables, so it bypasses row level security. Enable RLS anyway, and do not force it. With RLS off, the project URL plus the anon key can read `public` tables, including password hashes and invite tokens.
