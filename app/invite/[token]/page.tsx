@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { BrandMark } from '@/app/ui/brand-mark';
 import { buttonVariants } from '@/app/ui/button';
 import { fetchInvitePreview } from '@/app/lib/data';
 import { joinProject } from '@/app/lib/join-project';
 import { auth } from '@/auth';
 
 export const metadata = {
-    title: { absolute: 'Join a project · Amplify' },
+    title: { absolute: 'Join a project · Docket' },
 };
 
 function InviteCard({
@@ -21,12 +21,12 @@ function InviteCard({
     return (
         <div className="flex min-h-screen w-full items-center justify-center p-6">
             <div className="w-full max-w-md rounded-xl border border-border bg-card p-7">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-primary">
-                    <Check
-                        className="size-4 text-primary-foreground"
-                        strokeWidth={3}
-                    />
-                </span>
+                <Link href="/" className="inline-flex items-center gap-2.5">
+                    <BrandMark className="size-7 rounded-lg" />
+                    <span className="text-base font-semibold tracking-tight">
+                        Docket
+                    </span>
+                </Link>
                 <h1 className="mt-5 text-[1.375rem] font-semibold tracking-tight">
                     {title}
                 </h1>

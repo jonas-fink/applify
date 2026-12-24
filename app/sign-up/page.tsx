@@ -3,7 +3,7 @@ import { AuthShell } from '@/app/ui/auth-shell';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: { absolute: 'Sign up · Amplify' },
+    title: { absolute: 'Sign up · Docket' },
 };
 
 export default async function Page(props: {

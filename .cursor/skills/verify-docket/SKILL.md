@@ -1,31 +1,32 @@
 ---
-name: verify-amplify
+name: verify-docket
 description: >-
-  Drive the Amplify web app in my-app the way a user does and prove the result.
-  Use when changing Amplify UI, login, sign-up, projects, boards, tasks, or
-  project search, or when asked to verify, reproduce, or screenshot the app.
-  Launch the isolated dev server, use the real forms, and keep proof artifacts.
+  Drive the Docket web app in the repository root the way a user does and prove
+  the result. Use when changing Docket UI, login, sign-up, projects, boards,
+  tasks, or project search, or when asked to verify, reproduce, or screenshot
+  the app. Launch the isolated dev server, use the real forms, and keep proof
+  artifacts.
 ---
 
-# Verify Amplify
+# Verify Docket
 
-Amplify is the Next.js app in `my-app`. A user signs in with email and password, then works on shared project boards. The primary surface is the web UI at the verification origin. File upload also talks to private object storage. Invite links are a second entry that is not in the feature map yet.
+Docket is the Next.js app in this repository. A user signs in with email and password, then works on shared project boards. The primary surface is the web UI at the verification origin. File upload also talks to private object storage. Invite links are a second entry that is not in the feature map yet.
 
-The database is the shared Postgres in `my-app/.env` (`POSTGRES_URL`). Two servers on two ports still write the same rows. Run one verification at a time. Never drive a dev server this skill did not start, including anything already listening on port 3000.
+The database is the shared Postgres in `.env` (`POSTGRES_URL`). Two servers on two ports still write the same rows. Run one verification at a time. Never drive a dev server this skill did not start, including anything already listening on port 3000.
 
 ## Launch
 
-From `my-app`:
+From the repo root:
 
 ```bash
-.cursor/skills/verify-amplify/scripts/launch.sh
+.cursor/skills/verify-docket/scripts/launch.sh
 ```
 
 Optional: `VERIFY_PORT=3107` (the default). The script refuses to start when that port is taken or when `.verify/run/server.pid` still belongs to a live process.
 
 Ready means `GET /` returns 200 and the body contains the heading text `Log in`. The script waits up to 90 seconds and prints `ready http://127.0.0.1:<port>`. The log is `.verify/run/server.log`. The origin is `.verify/run/origin`.
 
-`pnpm exec next dev` loads `my-app/.env`. `POSTGRES_URL` and `AUTH_SECRET` must be set or sign-up and login fail at the database. Do not print those values.
+`pnpm exec next dev` loads `.env`. `POSTGRES_URL` and `AUTH_SECRET` must be set or sign-up and login fail at the database. Do not print those values.
 
 `launch.sh` sets `AUTH_URL` to the verification origin and `AUTH_TRUST_HOST=true` for that process only. The `.env` value points at the deployed host. Leaving it in place sends the browser off this server after sign-in.
 
@@ -36,7 +37,7 @@ Teardown is `scripts/cleanup.sh`. See Cleanup.
 Run this before driving, and again whenever the page looks wrong:
 
 ```bash
-.cursor/skills/verify-amplify/scripts/doctor.sh
+.cursor/skills/verify-docket/scripts/doctor.sh
 ```
 
 It is read-only. It passes only when all of these are true:
@@ -44,7 +45,7 @@ It is read-only. It passes only when all of these are true:
 - `.verify/run/server.pid` is alive and owns the listener on the port in `.verify/run/origin`.
 - Cookieless `GET /` is 200 and contains `Log in`.
 - Cookieless `GET /dashboard` is a redirect (302, 303, 307, or 308), not the projects page.
-- `my-app/.env` contains non-empty `POSTGRES_URL` and `AUTH_SECRET` keys. The script prints the key names only.
+- `.env` contains non-empty `POSTGRES_URL` and `AUTH_SECRET` keys. The script prints the key names only.
 
 If doctor fails, stop. Read `.verify/run/server.log`. Do not point the browser at a different port to "make it work."
 
@@ -67,7 +68,7 @@ Prefer the accessible name from the feature file over coordinates. There is no t
 
 ## Evidence
 
-Write proof under `my-app/.verify/artifacts/<feature-id>/`. Cleanup must leave this directory in place.
+Write proof under `.verify/artifacts/<feature-id>/`. Cleanup must leave this directory in place.
 
 For the feature you drive, save:
 
@@ -81,10 +82,10 @@ Account and project rows created for the run use the email `verify-<run-id>@exam
 
 ## Cleanup
 
-From `my-app`, after evidence is on disk:
+From the repo root, after evidence is on disk:
 
 ```bash
-.cursor/skills/verify-amplify/scripts/cleanup.sh verify-<run-id>@example.com
+.cursor/skills/verify-docket/scripts/cleanup.sh verify-<run-id>@example.com
 ```
 
 Omit the email only when the run created no user. The script kills the pid from `.verify/run/server.pid` and its child processes, then deletes that one user. It removes `.verify/run` and does not remove `.verify/artifacts`.
@@ -93,9 +94,9 @@ The delete helper refuses any email that is not `verify-<run-id>@example.com`. P
 
 ## Helpers
 
-All paths are relative to `my-app`.
+All paths are relative to the repo root.
 
-- `.cursor/skills/verify-amplify/scripts/launch.sh` starts the server and writes `.verify/run/`.
-- `.cursor/skills/verify-amplify/scripts/doctor.sh` checks the instance.
-- `.cursor/skills/verify-amplify/scripts/cleanup.sh [verify-<run-id>@example.com]` stops the server and optionally deletes the run user.
-- `.cursor/skills/verify-amplify/scripts/delete-user.mjs <email>` deletes one verification user. `cleanup.sh` calls it. Run it directly only to remove a user left behind after a failed run.
+- `.cursor/skills/verify-docket/scripts/launch.sh` starts the server and writes `.verify/run/`.
+- `.cursor/skills/verify-docket/scripts/doctor.sh` checks the instance.
+- `.cursor/skills/verify-docket/scripts/cleanup.sh [verify-<run-id>@example.com]` stops the server and optionally deletes the run user.
+- `.cursor/skills/verify-docket/scripts/delete-user.mjs <email>` deletes one verification user. `cleanup.sh` calls it. Run it directly only to remove a user left behind after a failed run.

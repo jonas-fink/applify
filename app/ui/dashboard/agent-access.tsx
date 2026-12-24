@@ -66,7 +66,7 @@ export function AgentAccess({
                     <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
                         <p className="text-sm">
                             Copy <span className="font-medium">{state.name}</span>{' '}
-                            now. Amplify stores only a hash of the key, so this
+                            now. Docket stores only a hash of the key, so this
                             is the only time it is shown.
                         </p>
                         <CopyBlock label="Agent key" text={liveToken} />
@@ -136,10 +136,10 @@ function cursorConfig(url: string, token?: string) {
     return JSON.stringify(
         {
             mcpServers: {
-                applify: {
+                docket: {
                     url,
                     headers: {
-                        Authorization: `Bearer ${token ?? 'apl_...'}`,
+                        Authorization: `Bearer ${token ?? 'dkt_...'}`,
                     },
                 },
             },
@@ -153,14 +153,14 @@ function claudeConfig(url: string, token?: string) {
     return JSON.stringify(
         {
             mcpServers: {
-                applify: {
+                docket: {
                     command: 'npx',
                     args: [
                         '-y',
                         'mcp-remote',
                         url,
                         '--header',
-                        `Authorization: Bearer ${token ?? 'apl_...'}`,
+                        `Authorization: Bearer ${token ?? 'dkt_...'}`,
                     ],
                 },
             },
@@ -182,8 +182,8 @@ function ChatGptSteps({ url, ready }: { url: string; ready: boolean }) {
                 <li>
                     MCP server URL: <span className="font-mono text-foreground">{url}</span>
                 </li>
-                <li>Authentication: OAuth. ChatGPT will ask you to sign in to Amplify.</li>
-                <li>In a chat, choose Developer mode and select the Amplify app.</li>
+                <li>Authentication: OAuth. ChatGPT will ask you to sign in to Docket.</li>
+                <li>In a chat, choose Developer mode and select the Docket app.</li>
             </ol>
             {!ready && (
                 <p className="text-sm text-muted-foreground">

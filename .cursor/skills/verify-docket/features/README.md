@@ -1,12 +1,12 @@
-# Amplify verification map
+# Docket verification map
 
-This directory is the maintained source for verifying Amplify's user-facing behavior. Read this index, then use the matching feature file as the recipe.
+This directory is the maintained source for verifying Docket's user-facing behavior. Read this index, then use the matching feature file as the recipe.
 
 ## Baseline preconditions
 
-- Launch with `.cursor/skills/verify-amplify/scripts/launch.sh` from `my-app`.
+- Launch with `.cursor/skills/verify-docket/scripts/launch.sh` from the repo root.
 - Read the origin from `.verify/run/origin`. The default is `http://127.0.0.1:3107`.
-- Run `.cursor/skills/verify-amplify/scripts/doctor.sh` and require `ok`.
+- Run `.cursor/skills/verify-docket/scripts/doctor.sh` and require `ok`.
 - Use a fresh account `verify-<run-id>@example.com` with password `verify-pass-1` and name `Verify <run-id>`. `<run-id>` is lowercase letters, digits, and hyphens.
 - The database is shared. One verification run at a time. Never drive a server this skill did not start.
 - Sign out first if the browser opens on `Projects`. A cookie from another localhost port is already signed in.

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import clsx from 'clsx';
+import { BrandMark } from '@/app/ui/brand-mark';
 
 export function DashboardShell({
     nav,
@@ -103,8 +104,9 @@ export function DashboardShell({
                     >
                         <Menu className="size-4.5" />
                     </button>
+                    <BrandMark className="size-5.5" />
                     <span className="text-[0.9375rem] font-semibold tracking-tight">
-                        Amplify
+                        Docket
                     </span>
                 </div>
                 <main

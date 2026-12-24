@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE: ghcr.io/jonas-fink/applify
+  IMAGE: ghcr.io/jonas-fink/docket
 
 jobs:
   # Builds on GitHub's machine; the server pulls the finished image from cron.

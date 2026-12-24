@@ -1,20 +1,20 @@
 services:
-  applify:
+  docket:
     # Built by GitHub Actions (.github/workflows/build.yml) and pulled here.
-    # Local build without the registry: docker build -t ghcr.io/jonas-fink/applify:latest .
-    image: ghcr.io/jonas-fink/applify:latest
+    # Local build without the registry: docker build -t ghcr.io/jonas-fink/docket:latest .
+    image: ghcr.io/jonas-fink/docket:latest
     ports:
       - "127.0.0.1:3000:3000"
     env_file:
-      - /opt/applify/.env
+      - /opt/docket/.env
     restart: unless-stopped
 
-  # Own tailnet machine, so Funnel serves the app on 443 at amplify.<tailnet>.ts.net.
+  # Own tailnet machine, so Funnel serves the app on 443 at docket.<tailnet>.ts.net.
   tailscale:
     image: tailscale/tailscale:latest
-    hostname: amplify
+    hostname: docket
     env_file:
-      - /opt/applify/tailscale.env
+      - /opt/docket/tailscale.env
     environment:
       TS_STATE_DIR: /var/lib/tailscale
       TS_SERVE_CONFIG: /config/serve.json
@@ -23,7 +23,7 @@ services:
       - tailscale-state:/var/lib/tailscale
       - ./tailscale:/config:ro
     depends_on:
-      - applify
+      - docket
     restart: unless-stopped
 
 volumes:

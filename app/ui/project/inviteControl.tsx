@@ -113,7 +113,7 @@ export function InviteControl({
                         }}
                     >
                         <label className="block text-sm text-muted-foreground">
-                            Invite someone with an Amplify account. They accept
+                            Invite someone with a Docket account. They accept
                             from their notifications.
                             <input
                                 type="email"

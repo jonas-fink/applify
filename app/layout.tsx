@@ -18,11 +18,18 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+    applicationName: 'Docket',
     title: {
-        default: 'Amplify',
-        template: '%s · Amplify',
+        default: 'Docket',
+        template: '%s · Docket',
     },
-    description: 'Shared project boards for teams.',
+    description: 'Shared project boards for small teams and their agents.',
+    openGraph: {
+        title: 'Docket',
+        description: 'Shared project boards for small teams and their agents.',
+        siteName: 'Docket',
+        type: 'website',
+    },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

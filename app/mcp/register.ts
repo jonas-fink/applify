@@ -43,24 +43,24 @@ const page = {
 
 const noUser = () =>
     fail(
-        'This request is not tied to an Amplify user. Reconnect with an agent key from the Agents page.',
+        'This request is not tied to a Docket user. Reconnect with an agent key from the Agents page.',
     );
 
 const noProject = () =>
     fail(
-        'Project not found, or this key cannot access it. Call applify_list_projects and use one of those ids.',
+        'Project not found, or this key cannot access it. Call docket_list_projects and use one of those ids.',
     );
 
 const refresh = () => {
     revalidatePath('/dashboard', 'layout');
 };
 
-export const registerApplifyTools = (server: McpServer) => {
+export const registerDocketTools = (server: McpServer) => {
     server.registerTool(
-        'applify_list_projects',
+        'docket_list_projects',
         {
-            title: 'List Amplify projects',
-            description: `List the Amplify boards this agent key can access.
+            title: 'List Docket projects',
+            description: `List the Docket boards this agent key can access.
 
 Call this before creating a task so you use a real project id. Results are the boards the key's user owns or has joined.
 
@@ -115,18 +115,18 @@ Returns projects with id, title, description, status, due, role, and how many ta
     );
 
     server.registerTool(
-        'applify_list_tasks',
+        'docket_list_tasks',
         {
             title: 'List tasks on a project',
-            description: `List tasks on one Amplify project, including each task's subtasks.
+            description: `List tasks on one Docket project, including each task's subtasks.
 
-Use this to find a task before changing it with applify_update_task, or before adding a subtask. Match the user's words against titles with query. The members list is who can be assigned.
+Use this to find a task before changing it with docket_update_task, or before adding a subtask. Match the user's words against titles with query. The members list is who can be assigned.
 
 Args:
-  - project_id (string): UUID from applify_list_projects
+  - project_id (string): UUID from docket_list_projects
   - query (string, optional): Case-insensitive title match
   - status ('open' | 'in progress' | 'done' | 'archived', optional): Column filter
-  - limit, offset, response_format: Same pagination as applify_list_projects
+  - limit, offset, response_format: Same pagination as docket_list_projects
 
 Returns task ids, titles, descriptions, status, due date, priority, assignee id and name, subtasks, and the project members.`,
             inputSchema: z
@@ -201,7 +201,7 @@ Returns task ids, titles, descriptions, status, due date, priority, assignee id 
                     .join('\n');
                 const markdown =
                     tasks.length === 0
-                        ? `No tasks matched. Create one with applify_create_task, or drop the query and status filters.${people ? `\n\n## Members\n${people}` : ''}`
+                        ? `No tasks matched. Create one with docket_create_task, or drop the query and status filters.${people ? `\n\n## Members\n${people}` : ''}`
                         : `## Tasks\n${lines.join('\n')}\n\n${data.has_more ? `More results at offset ${data.next_offset}.` : `${total} total.`}${people ? `\n\n## Members\n${people}` : ''}`;
                 return present(data, markdown, response_format);
             } catch (error) {
@@ -212,17 +212,17 @@ Returns task ids, titles, descriptions, status, due date, priority, assignee id 
     );
 
     server.registerTool(
-        'applify_create_task',
+        'docket_create_task',
         {
-            title: 'Create an Amplify task',
-            description: `Create a task on an Amplify board, and optionally its subtasks in the same step.
+            title: 'Create a Docket task',
+            description: `Create a task on a Docket board, and optionally its subtasks in the same step.
 
-Use this when someone asks an agent to add work, file a task, or break a request into a task plus a checklist. Pass subtasks when the prompt already names the steps. Do not use this to append a step to a task that already exists; use applify_create_subtask for that.
+Use this when someone asks an agent to add work, file a task, or break a request into a task plus a checklist. Pass subtasks when the prompt already names the steps. Do not use this to append a step to a task that already exists; use docket_create_subtask for that.
 
 The task is created as the key's user, and only on a project that user belongs to. Creating the same title twice creates two tasks.
 
 Args:
-  - project_id (string): UUID from applify_list_projects
+  - project_id (string): UUID from docket_list_projects
   - title (string): Required, at most 200 characters
   - description (string, optional)
   - status: open (default), in progress, done, or archived
@@ -303,12 +303,12 @@ Returns the new task id and each subtask id.`,
     );
 
     server.registerTool(
-        'applify_create_subtask',
+        'docket_create_subtask',
         {
-            title: 'Create an Amplify subtask',
+            title: 'Create a Docket subtask',
             description: `Add one subtask to a task that already exists.
 
-Use this when the prompt adds a step, checklist item, or follow-up under a named task. Call applify_list_tasks first if you do not already have the task id. To create a new task and its checklist together, use applify_create_task instead.
+Use this when the prompt adds a step, checklist item, or follow-up under a named task. Call docket_list_tasks first if you do not already have the task id. To create a new task and its checklist together, use docket_create_task instead.
 
 Args:
   - project_id (string): UUID of the board
@@ -358,7 +358,7 @@ Returns the new subtask id.`,
                 });
                 if (!created) {
                     return fail(
-                        'Task not found on that project, or this key cannot access it. Call applify_list_tasks with the project id.',
+                        'Task not found on that project, or this key cannot access it. Call docket_list_tasks with the project id.',
                     );
                 }
                 refresh();
@@ -378,12 +378,12 @@ Returns the new subtask id.`,
     );
 
     server.registerTool(
-        'applify_update_task',
+        'docket_update_task',
         {
-            title: 'Update an Amplify task',
+            title: 'Update a Docket task',
             description: `Change one or more fields on a task that already exists.
 
-Use this when a prompt asks to find a task and update it: move it between columns, mark it done, archive it, assign or unassign it, or edit the title, description, due date, or priority. Call applify_list_tasks first and match the user's words to a task id. Send only the fields that should change. Omitted fields stay as they are.
+Use this when a prompt asks to find a task and update it: move it between columns, mark it done, archive it, assign or unassign it, or edit the title, description, due date, or priority. Call docket_list_tasks first and match the user's words to a task id. Send only the fields that should change. Omitted fields stay as they are.
 
 Assignee accepts a member id, name, or email from that task list. Null or an empty string removes the assignee.
 
@@ -397,7 +397,7 @@ Args:
 
 Returns the task after the change, including assignee id and name.
 
-Do not use this to create a task. Use applify_create_task for that.`,
+Do not use this to create a task. Use docket_create_task for that.`,
             inputSchema: updateTaskFields,
             outputSchema: z.object({
                 project_id: z.string(),
@@ -468,7 +468,7 @@ Do not use this to create a task. Use applify_create_task for that.`,
                             return fail(
                                 resolved.error === 'ambiguous'
                                     ? `More than one member matches "${assignee}". Use an id: ${choices}`
-                                    : `No project member matches "${assignee}". Call applify_list_tasks and use a member id, name, or email.`,
+                                    : `No project member matches "${assignee}". Call docket_list_tasks and use a member id, name, or email.`,
                             );
                         }
                         assigneeId = resolved.id;
@@ -484,12 +484,12 @@ Do not use this to create a task. Use applify_create_task for that.`,
                 });
                 if (patched === 'assignee') {
                     return fail(
-                        'Assignee must be someone on this project. Call applify_list_tasks and use a member id.',
+                        'Assignee must be someone on this project. Call docket_list_tasks and use a member id.',
                     );
                 }
                 if (patched === 'not-found') {
                     return fail(
-                        'Task not found on that project, or this key cannot access it. Call applify_list_tasks with the project id.',
+                        'Task not found on that project, or this key cannot access it. Call docket_list_tasks with the project id.',
                     );
                 }
                 refresh();
@@ -512,15 +512,15 @@ Do not use this to create a task. Use applify_create_task for that.`,
     );
 
     server.registerTool(
-        'applify_update_subtask',
+        'docket_update_subtask',
         {
-            title: 'Update an Amplify subtask',
+            title: 'Update a Docket subtask',
             description: `Change a checklist item on an existing task.
 
-Use this when a prompt updates part of a task's checklist: mark a step done, reopen it, or edit its title. Call applify_list_tasks to get the subtask id. Send only the fields that should change.
+Use this when a prompt updates part of a task's checklist: mark a step done, reopen it, or edit its title. Call docket_list_tasks to get the subtask id. Send only the fields that should change.
 
 Args:
-  - project_id, task_id, subtask_id: UUIDs from applify_list_tasks
+  - project_id, task_id, subtask_id: UUIDs from docket_list_tasks
   - title, description, status: optional. At least one is required
   - status: open, in progress, or done
 
@@ -576,7 +576,7 @@ Returns the checklist item after the change.`,
                 );
                 if (!patched) {
                     return fail(
-                        'Subtask not found on that task, or this key cannot access it. Call applify_list_tasks with the project id.',
+                        'Subtask not found on that task, or this key cannot access it. Call docket_list_tasks with the project id.',
                     );
                 }
                 refresh();

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { BrandMark } from '@/app/ui/brand-mark';
 
 /** Split auth layout: proof on the left, the form on the right. */
 export function AuthShell({
@@ -17,11 +17,9 @@ export function AuthShell({
         <div className="flex min-h-screen w-full">
             <div className="hidden w-[44%] max-w-xl shrink-0 flex-col justify-between border-r border-sidebar-border bg-sidebar p-12 lg:flex">
                 <Link href="/" className="flex items-center gap-2.5">
-                    <span className="flex size-6.5 items-center justify-center rounded-md bg-primary">
-                        <Check className="size-3.5 text-primary-foreground" strokeWidth={3} />
-                    </span>
+                    <BrandMark className="size-6.5" />
                     <span className="text-base font-semibold tracking-tight">
-                        Amplify
+                        Docket
                     </span>
                 </Link>
 
@@ -38,7 +36,18 @@ export function AuthShell({
             </div>
 
             <div className="flex flex-1 items-center justify-center p-6 sm:p-14">
-                <div className="w-full max-w-96">{children}</div>
+                <div className="w-full max-w-96">
+                    <Link
+                        href="/"
+                        className="mb-8 inline-flex items-center gap-2.5 lg:hidden"
+                    >
+                        <BrandMark className="size-6.5" />
+                        <span className="text-base font-semibold tracking-tight">
+                            Docket
+                        </span>
+                    </Link>
+                    {children}
+                </div>
             </div>
         </div>
     );
