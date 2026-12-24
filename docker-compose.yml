@@ -7,6 +7,9 @@ services:
       - "127.0.0.1:3000:3000"
     env_file:
       - /opt/docket/.env
+    networks:
+      default:
+        aliases: [docket-app] # the sidecar's hostname shadows the service name
     restart: unless-stopped
 
   # Own tailnet machine, so Funnel serves the app on 443 at docket.<tailnet>.ts.net.

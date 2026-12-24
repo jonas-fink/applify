@@ -43,7 +43,7 @@ AUTH_SECRET=...
 AUTH_URL=https://docket.tail2593e2.ts.net
 AUTH_TRUST_HOST=true
 S3_ENDPOINT=https://<accountid>.r2.cloudflarestorage.com
-S3_BUCKET=docket
+S3_BUCKET=applify
 S3_REGION=auto
 S3_ACCESS_KEY_ID=...
 S3_SECRET_ACCESS_KEY=...
@@ -65,7 +65,7 @@ Later pushes only replace the app container. The sidecar keeps its state. Apply 
 
 Agent keys live in `api_keys`. Apply `db/schema.sql` when that table, or the OAuth tables, are added. A signed-in user creates a key at `/dashboard/agents`. Claude and Cursor call `POST /api/mcp` with `Authorization: Bearer dkt_...`. Connectors do not accept that key. Claude custom connectors (claude.ai, Desktop and mobile) and ChatGPT on a paid plan connect to the public `https` URL of `/api/mcp` with OAuth, and the sign-in grants a token for the same tools. The key or grant acts as that user and can list boards and create tasks or subtasks on projects they belong to. The connector URL must end in `/api/mcp`, and connectors cannot reach `localhost`.
 
-The R2 bucket stays private. Its CORS policy should allow `PUT` and `GET` from `https://docket.tail2593e2.ts.net` only. Uploads and downloads use short-lived presigned URLs, so the file bytes do not pass through Funnel.
+The R2 bucket stays private and is still named `applify` from before the rename. Its CORS policy should allow `PUT` and `GET` from `https://docket.tail2593e2.ts.net` only. Uploads and downloads use short-lived presigned URLs, so the file bytes do not pass through Funnel.
 
 Login allows 10 failed attempts per IP and 30 per email in 15 minutes, sign-up 5 accounts per IP and hour (`app/lib/rate-limit.ts`). The counters live in memory, so they reset on restart and assume one container. The IP is the last `X-Forwarded-For` entry, which the Tailscale sidecar sets.
 
