@@ -1,6 +1,6 @@
 # Sign up
 
-Sign up creates an Amplify account from the public form and opens the projects page for that new user.
+Sign up creates a Docket account from the public form and opens the projects page for that new user.
 
 ## Sub-features
 

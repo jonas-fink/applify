@@ -1,0 +1,44 @@
+import clsx from 'clsx';
+
+/**
+ * Docket geometric monogram: a vertical register spine paired with an open
+ * arch on a terracotta tile. Mirrors `app/icon.svg` while reading live theme
+ * tokens (`bg-primary` / `text-primary-foreground`).
+ */
+export function BrandMark({
+    className,
+    glyphClassName,
+}: {
+    className?: string;
+    glyphClassName?: string;
+}) {
+    return (
+        <span
+            aria-hidden="true"
+            className={clsx(
+                'inline-flex shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground',
+                className ?? 'size-6',
+            )}
+        >
+            <svg
+                viewBox="0 0 32 32"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className={clsx('size-full', glyphClassName)}
+            >
+                <rect
+                    x="8.25"
+                    y="7.5"
+                    width="3.5"
+                    height="17"
+                    rx="0.75"
+                    fill="currentColor"
+                />
+                <path
+                    d="M14.25 7.5H16.2C20.9 7.5 24.5 11.15 24.5 16C24.5 20.85 20.9 24.5 16.2 24.5H14.25C13.84 24.5 13.5 24.16 13.5 23.75V21.75C13.5 21.34 13.84 21 14.25 21H16.1C18.88 21 20.9 18.92 20.9 16C20.9 13.08 18.88 11 16.1 11H14.25C13.84 11 13.5 10.66 13.5 10.25V8.25C13.5 7.84 13.84 7.5 14.25 7.5Z"
+                    fill="currentColor"
+                />
+            </svg>
+        </span>
+    );
+}

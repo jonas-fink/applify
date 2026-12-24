@@ -1,6 +1,6 @@
 # Log in
 
-Log in signs an existing Amplify user in from the home page and opens their projects.
+Log in signs an existing Docket user in from the home page and opens their projects.
 
 ## Sub-features
 

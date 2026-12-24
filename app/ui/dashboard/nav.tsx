@@ -8,13 +8,13 @@ import {
     Bell,
     Bot,
     CalendarDays,
-    Check,
     ChevronDown,
     LayoutGrid,
     Inbox,
     LogOut,
     Plus,
 } from 'lucide-react';
+import { BrandMark } from '@/app/ui/brand-mark';
 import type { Notification, Project } from '@/app/lib/definitions';
 import {
     acceptInviteNotification,
@@ -68,14 +68,9 @@ const Nav = ({
                 href="/dashboard"
                 className="flex items-center gap-2.5 px-2 pt-1.5 pb-3.5"
             >
-                <span className="flex size-6 items-center justify-center rounded-md bg-primary">
-                    <Check
-                        className="size-3.5 text-primary-foreground"
-                        strokeWidth={3}
-                    />
-                </span>
+                <BrandMark className="size-6" />
                 <span className="text-[0.9375rem] font-semibold tracking-tight">
-                    Amplify
+                    Docket
                 </span>
             </Link>
 

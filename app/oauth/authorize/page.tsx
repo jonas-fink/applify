@@ -32,7 +32,7 @@ export default async function Page({
     const client = await loadOAuthClient(parsed.request.clientId).catch(() => null);
     if (!client || !clientAllowsRedirect(client, parsed.request)) {
         return (
-            <OAuthError message="The agent did not present a client Amplify recognizes." />
+            <OAuthError message="The agent did not present a client Docket recognizes." />
         );
     }
 
@@ -106,7 +106,7 @@ function OAuthError({ message }: { message: string }) {
                     connect.
                 </>
             }
-            lede="The agent did not send a sign-in request Amplify can accept."
+            lede="The agent did not send a sign-in request Docket can accept."
             aside={<p className="text-sm text-muted-foreground">{message}</p>}
         >
             <h1 className="text-[1.75rem] font-semibold tracking-tight">

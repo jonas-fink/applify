@@ -30,7 +30,7 @@ if [[ -f "$PID_FILE" ]]; then
 fi
 
 if [[ -n "$EMAIL" ]]; then
-  node "$APP_ROOT/.cursor/skills/verify-amplify/scripts/delete-user.mjs" "$EMAIL"
+  node "$APP_ROOT/.cursor/skills/verify-docket/scripts/delete-user.mjs" "$EMAIL"
 fi
 
 rm -rf "$RUN_DIR"

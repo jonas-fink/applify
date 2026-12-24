@@ -129,7 +129,7 @@ export const inviteByEmail = async (
             FROM users u
             WHERE lower(u.email) = ${address}
         `;
-        if (!invitee) return { message: 'No Amplify account uses that email.' };
+        if (!invitee) return { message: 'No Docket account uses that email.' };
         if (invitee.member) return { message: 'That person is already on this project.' };
 
         // A repeat invite refreshes the old one instead of stacking.

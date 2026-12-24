@@ -12,7 +12,7 @@ export type AgentKey = {
 const KEY_LIMIT = 10;
 
 export const createAgentToken = () =>
-    `apl_${randomBytes(32).toString('base64url')}`;
+    `dkt_${randomBytes(32).toString('base64url')}`;
 
 export const countAgentKeys = async (userId: string) => {
     const [row] = await sql<{ count: number }[]>`
@@ -50,7 +50,8 @@ export const revokeAgentKey = async (userId: string, keyId: string) => {
 };
 
 export const authenticateAgentToken = async (token: string) => {
-    if (!token.startsWith('apl_') || token.length > 200) return null;
+    const validPrefix = token.startsWith('dkt_') || token.startsWith('apl_');
+    if (!validPrefix || token.length > 200) return null;
     const [row] = await sql<{ id: string; user_id: string }[]>`
         SELECT id, user_id FROM api_keys
         WHERE token_hash = ${hashInviteToken(token)}

@@ -60,15 +60,15 @@ export const taskFields = z
 
 export const projectIdField = z
     .uuid()
-    .describe('Project id from applify_list_projects.');
+    .describe('Project id from docket_list_projects.');
 
 export const taskIdField = z
     .uuid()
-    .describe('Task id from applify_list_tasks or applify_create_task.');
+    .describe('Task id from docket_list_tasks or docket_create_task.');
 
 export const subtaskIdField = z
     .uuid()
-    .describe('Subtask id from applify_list_tasks.');
+    .describe('Subtask id from docket_list_tasks.');
 
 const taskStatus = z
     .enum(['open', 'in progress', 'done', 'archived'])
@@ -112,7 +112,7 @@ export const updateTaskFields = z
             .nullable()
             .optional()
             .describe(
-                'Who it is assigned to: a member id, name, or email from applify_list_tasks. Null or an empty string unassigns it. Omit to leave the assignee.',
+                'Who it is assigned to: a member id, name, or email from docket_list_tasks. Null or an empty string unassigns it. Omit to leave the assignee.',
             ),
         response_format: ResponseFormat,
     })
